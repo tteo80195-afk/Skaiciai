@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skaičiai</title>
+<meta name="description" content="Skaičiuotuvas, kuris supranta užduotis, skaičiuoja tiksliai ir pasitikrina testu. Veikia be interneto.">
+<meta name="theme-color" content="#2743a6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232743a6'/%3E%3Cpath d='M14 33l9 15 13-34h15' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12151f);--ink:light-dark(#182452,#e4e9fb);--mut:light-dark(#55608a,#a0aacb);--grid:light-dark(#e3eaf8,#1c2130);--blue:light-dark(#2743a6,#9db2ff);--fill:light-dark(#2743a6,#3a56bd);--soft:light-dark(#eef3ff,#1b2236);--line:light-dark(#b9c6ea,#38425f);--red:light-dark(#c62a2a,#ff8b83);--ok:light-dark(#11693f,#7fdcab)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+header{background:var(--fill);color:#fff;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px max(4vw,16px) 12px}
+h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em}header p{margin:0;font-size:14px}
+h2{font-size:17px;margin:0}h3{font-size:16px;margin:0 0 4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;max-width:1240px;margin:auto;padding:24px max(4vw,16px) 64px}
+aside{display:grid;gap:28px;align-content:start}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+textarea,input,select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;width:100%;padding:9px 12px;min-height:44px}
+textarea{font-size:19px;line-height:1.45;resize:vertical;border-color:var(--blue);display:block}
+button{font:inherit;color:var(--blue);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:var(--soft)}button.main{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:600;padding-inline:26px}button.main:hover{filter:brightness(1.12)}
+button.link{border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.keys button{flex:1 0 44px;padding:6px}
+.go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ex{display:grid;gap:14px;margin-top:10px}#ex p{margin:0 0 4px;font-size:14px;color:var(--mut)}#ex div{display:grid;gap:6px}
+#ex button,#hist button.item{text-align:left;width:100%;padding:8px 12px;line-height:1.35;overflow-wrap:anywhere}
+.hh{display:flex;justify-content:space-between;align-items:center}
+#hist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}#hist li{display:flex;gap:4px}#hist small{display:block;color:var(--mut);font-size:14px}#hist .x{flex:none;width:44px;padding:0}#hist .none{color:var(--mut)}
+#out{margin-top:24px}
+.res{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.res>*{padding:16px 20px}.res>*+*{border-top:1.5px solid var(--line)}
+.ans{background:var(--soft)}
+.ans .q{margin:0;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.ans .a{margin:4px 0 0;font-size:clamp(24px,4vw,36px);line-height:1.2;font-weight:650;letter-spacing:-.01em;white-space:pre-line;overflow-wrap:anywhere}
+.ans .a.long{font-size:17px;line-height:1.5;font-weight:500;letter-spacing:0;max-height:420px;overflow:auto}.ans .a.mid{font-size:22px}
+.ans .s{margin:4px 0 0}.ans .e{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
+.warn,.err{color:var(--red);font-weight:550}.err{border:1.5px solid var(--red);border-radius:12px;padding:16px 20px;background:var(--bg);margin:0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--mut);font-size:14px;text-align:right;padding:4px 0 6px 12px;vertical-align:bottom}td{text-align:right;padding:7px 0 7px 12px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}
+.bar{display:block;height:4px;margin-top:3px;background:var(--fill);border-radius:2px;min-width:1px}
+.tall{max-height:460px;overflow:auto}
+ul.notes{margin:12px 0 0;padding-left:20px;color:var(--mut);font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:28px}details>div{margin-top:14px}
+.step{margin-bottom:22px}.step p{margin:2px 0;overflow-wrap:anywhere}.step .end{font-weight:600;margin-top:6px}.step td{font-size:15px;vertical-align:top}.step td:nth-child(2){text-align:left;color:var(--mut);overflow-wrap:anywhere}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:end}.form label.chk{display:flex;gap:8px;align-items:center;min-height:44px;margin:0;color:inherit;font-size:16px}.form input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--fill)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row select{width:auto}.row input{width:150px}
+progress{width:100%;height:10px;accent-color:var(--fill);margin-top:12px}
+.verdict{font-size:20px;font-weight:650;margin:14px 0 4px}.good,td.ok{color:var(--ok)}.badv,td.bad{color:var(--red);font-weight:650}td.rare{color:var(--mut)}
+.muted{color:var(--mut);font-size:15px;margin:4px 0 10px}
+.list{columns:120px;column-gap:20px;margin-top:12px;max-height:420px;overflow:auto}.list span{display:block}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main{padding-top:16px}.res>*{padding:14px}table{font-size:13px}th{font-size:13px}th,td{padding-left:6px}.step td{font-size:13px}.tst :is(th,td):nth-child(4){display:none}.keys{display:grid;grid-template-columns:repeat(7,1fr)}.keys button:last-child{grid-column:span 2}}
+
+</style>
+</head>
+<body>
+<header><h1>Skaičiai</h1><p id="net">Veikia be interneto</p></header>
+<main>
+<section class="work">
+  <form id="ask">
+    <label for="task">Užduotis</label>
+    <textarea id="task" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Pvz.: su 15 kortų, 5 6 7 poros, flush 8 9"></textarea>
+    <div class="keys" id="keys" aria-label="Matematiniai ženklai"></div>
+    <div class="go"><button class="main" id="run">Skaičiuoti</button><button type="button" id="clear">Išvalyti</button><button type="button" id="stop" hidden>Stabdyti</button><span id="busy" role="status"></span></div>
+  </form>
+  <div id="out" aria-live="polite"></div>
+</section>
+<aside>
+  <section><h2>Pavyzdžiai</h2><div id="ex"></div></section>
+  <section><div class="hh"><h2>Istorija</h2><button type="button" id="hclear" class="link">Išvalyti</button></div><ul id="hist"></ul></section>
+</aside>
+</main>
+<script id="engine">
+// Tikslūs skaičiai: trupmenos (BigInt), kompleksiniai skaičiai, reiškiniai, lygtys.
+// Apytikslės reikšmės laikomos ta pačia trupmena, suapvalinta iki 60 reikšminių skaitmenų, su žyma x=true.
+const SK = {};
+{
+const SIG = 60, SHOW = 30, MAX_DIGITS = 100000;
+class SkError extends Error {}
+const fail = m => { throw new SkError(m); };
+const babs = a => a < 0n ? -a : a;
+const gcd = (a, b) => { a = babs(a); b = babs(b); while (b) [a, b] = [b, a % b]; return a; };
+const p10 = k => 10n ** BigInt(k);
+const digitsOf = n => babs(n).toString().length;
+
+// ---------- trupmenos ----------
+const rat = (n, d = 1n) => {
+  if (d === 0n) fail('Dalyba iš nulio neapibrėžta.');
+  if (d < 0n) { n = -n; d = -d; }
+  if (d === 1n) return { n, d };
+  if (n % d === 0n) return { n: n / d, d: 1n };
+  const g = gcd(n, d); return { n: n / g, d: d / g };
+};
+const R0 = rat(0n), R1 = rat(1n);
+const R = {
+  add: (a, b) => a.d === b.d ? rat(a.n + b.n, a.d) : rat(a.n * b.d + b.n * a.d, a.d * b.d),
+  sub: (a, b) => R.add(a, { n: -b.n, d: b.d }),
+  mul: (a, b) => rat(a.n * b.n, a.d * b.d),
+  div: (a, b) => rat(a.n * b.d, a.d * b.n),
+  neg: a => ({ n: -a.n, d: a.d }),
+  abs: a => ({ n: babs(a.n), d: a.d }),
+  cmp: (a, b) => { const x = a.n * b.d - b.n * a.d; return x < 0n ? -1 : x > 0n ? 1 : 0; },
+  num: a => {
+    const dn = digitsOf(a.n), dd = digitsOf(a.d);
+    if (dn < 300 && dd < 300) return Number(a.n) / Number(a.d);
+    const k = 25 - (dn - dd); // atskirai mantisė ir eilė
+    const q = k >= 0 ? a.n * p10(k) / a.d : a.n / (a.d * p10(-k));
+    return Number(`${q}e${-k}`);
+  },
+  floor: a => { const q = a.n / a.d; return a.n < 0n && q * a.d !== a.n ? q - 1n : q; },
+};
+const divRound = (a, b) => { // b > 0, pusės apvalinamos nuo nulio
+  const s = a < 0n ? -1n : 1n; a = babs(a);
+  return s * ((2n * a + b) / (2n * b));
+};
+const roundSig = (r, p = SIG) => {
+  if (r.n === 0n) return r;
+  const k = p - (digitsOf(r.n) - digitsOf(r.d));
+  return k >= 0 ? rat(divRound(r.n * p10(k), r.d), p10(k)) : rat(divRound(r.n, r.d * p10(-k)) * p10(-k));
+};
+
+// ---------- fiksuoto kablelio funkcijos ----------
+const FP = 95, S = p10(FP);
+const toF = r => r.n * S / r.d;
+const fromF = f => rat(f, S);
+const isqrt = n => {
+  if (n < 2n) return n;
+  let x = 1n << BigInt(Math.ceil(n.toString(16).length * 2) + 1);
+  for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }
+};
+const iroot = (n, k) => { // sveikoji k-ojo laipsnio šaknis
+  if (n < 2n) return n;
+  const K = BigInt(k), bits = n.toString(2).length;
+  let x = 1n << BigInt(Math.ceil(bits / k) + 1);
+  for (;;) { const y = ((K - 1n) * x + n / x ** (K - 1n)) / K; if (y >= x) return x; x = y; }
+};
+const atanInv = q => { let t = S / q, s = t, k = 1n; const q2 = q * q; while (t) { t /= -q2; k += 2n; s += t / k; } return s; };
+const atanhF = z => { let t = z, s = z, k = 1n; const z2 = z * z / S; while (t) { t = t * z2 / S; k += 2n; s += t / k; } return s; };
+const PIF = 4n * (4n * atanInv(5n) - atanInv(239n));
+const LN2 = 2n * atanhF(S / 3n);
+const lnR = r => {
+  let k = r.n.toString(2).length - r.d.toString(2).length;
+  let n = r.n, d = r.d; if (k > 0) d <<= BigInt(k); else n <<= BigInt(-k);
+  let m = n * S / d; // (0.5, 2)
+  if (2n * m > 3n * S) { m /= 2n; k++; } else if (4n * m < 3n * S) { m *= 2n; k--; }
+  return fromF(2n * atanhF((m - S) * S / (m + S)) + BigInt(k) * LN2);
+};
+const LN10 = lnR(rat(10n));
+const expR = r => {
+  const v = R.num(r);
+  if (Math.abs(v) > MAX_DIGITS * 2.3) fail(v > 0 ? 'Rezultatas per didelis: daugiau nei 100 000 skaitmenų.' : 'Rezultatas per arti nulio, kad jį parodyčiau.');
+  const x = toF(r), k = divRound(x, LN2), y = (x - k * LN2) >> 10n;
+  let t = S, s = S; for (let i = 1n; t; i++) { t = t * y / S / i; s += t; }
+  for (let i = 0; i < 10; i++) s = s * s / S;
+  return k >= 0n ? rat(s << k, S) : rat(s, S << -k);
+};
+const sincos = r => {
+  if (Math.abs(R.num(r)) > 1e25) fail('Kampas per didelis tiksliai trigonometrijai.');
+  let x = toF(r); x -= divRound(x, 2n * PIF) * 2n * PIF;
+  const x2 = x * x / S; let t = x, s = x, u = S, c = S;
+  for (let i = 1n; t || u; i++) { u = -u * x2 / S / ((2n * i - 1n) * 2n * i); c += u; t = -t * x2 / S / (2n * i * (2n * i + 1n)); s += t; }
+  const z = f => babs(f) < p10(FP - 50) ? 0n : f;
+  return [fromF(z(s)), fromF(z(c))];
+};
+const atanR = r => {
+  if (r.n < 0n) return R.neg(atanR(R.neg(r)));
+  if (r.n > r.d) return R.sub(fromF(PIF / 2n), atanR(rat(r.d, r.n)));
+  let x = toF(r);
+  for (let i = 0; i < 4; i++) x = x * S / (S + isqrt(S * S + x * x));
+  let t = x, s = x, k = 1n; const x2 = x * x / S;
+  while (t) { t = -t * x2 / S; k += 2n; s += t / k; }
+  return fromF(s * 16n);
+};
+const sqrtExact = r => { const a = isqrt(r.n), b = isqrt(r.d); return a * a === r.n && b * b === r.d ? rat(a, b) : null; };
+const sqrtR = r => { // r >= 0
+  const k = Math.max(0, SIG + 5 - Math.floor((digitsOf(r.n) - digitsOf(r.d)) / 2));
+  return rat(isqrt(r.n * p10(2 * k) / r.d), p10(k));
+};
+
+// ---------- kompleksiniai skaičiai {a, b, x} ----------
+const cx = (a, b = R0, x = false) => x ? { a: roundSig(a), b: roundSig(b), x } : { a, b, x };
+const I = n => cx(rat(BigInt(n)));
+const isReal = z => z.b.n === 0n, isZero = z => z.a.n === 0n && z.b.n === 0n;
+const isInt = z => !z.x && isReal(z) && z.a.d === 1n;
+const snap = (r, a, b) => { // apytikslis likutis, kuris tėra apvalinimo triukšmas
+  const m = R.cmp(R.abs(a), R.abs(b)) > 0 ? R.abs(a) : R.abs(b);
+  return r.n !== 0n && R.cmp(R.mul(R.abs(r), rat(p10(50))), m) < 0 ? R0 : r;
+};
+const C = {
+  add: (p, q) => {
+    const x = p.x || q.x; let a = R.add(p.a, q.a), b = R.add(p.b, q.b);
+    if (x) { a = snap(a, p.a, q.a); b = snap(b, p.b, q.b); }
+    return cx(a, b, x);
+  },
+  neg: p => ({ a: R.neg(p.a), b: R.neg(p.b), x: p.x }),
+  sub: (p, q) => C.add(p, C.neg(q)),
+  mul: (p, q) => {
+    const x = p.x || q.x;
+    if (isReal(p) && isReal(q)) return cx(R.mul(p.a, q.a), R0, x);
+    const ac = R.mul(p.a, q.a), bd = R.mul(p.b, q.b), ad = R.mul(p.a, q.b), bc = R.mul(p.b, q.a);
+    let a = R.sub(ac, bd), b = R.add(ad, bc);
+    if (x) { a = snap(a, ac, bd); b = snap(b, ad, bc); }
+    return cx(a, b, x);
+  },
+  div: (p, q) => {
+    if (isZero(q)) fail('Dalyba iš nulio neapibrėžta.');
+    if (isReal(q)) return cx(R.div(p.a, q.a), R.div(p.b, q.a), p.x || q.x);
+    const m = R.add(R.mul(q.a, q.a), R.mul(q.b, q.b));
+    const t = C.mul(p, { a: q.a, b: R.neg(q.b), x: q.x });
+    return cx(R.div(t.a, m), R.div(t.b, m), t.x);
+  },
+  abs: z => isReal(z) ? cx(R.abs(z.a), R0, z.x) : C.sqrt(cx(R.add(R.mul(z.a, z.a), R.mul(z.b, z.b)), R0, z.x)),
+  arg: z => {
+    if (isZero(z)) fail('Nulio argumentas neapibrėžtas.');
+    if (isReal(z)) return z.a.n > 0n ? I(0) : PI;
+    if (z.a.n === 0n) return cx(fromF(z.b.n > 0n ? PIF / 2n : -PIF / 2n), R0, true);
+    let t = atanR(R.div(z.b, z.a));
+    if (z.a.n < 0n) t = R.add(t, fromF(z.b.n > 0n ? PIF : -PIF));
+    return cx(t, R0, true);
+  },
+  sqrt: z => {
+    if (isReal(z)) {
+      const m = R.abs(z.a), e = z.x ? null : sqrtExact(m), v = e || sqrtR(m), x = !e;
+      return z.a.n < 0n ? cx(R0, v, x) : cx(v, R0, x);
+    }
+    const m = C.abs(z), a = C.sqrt(C.div(C.add(m, cx(z.a, R0, z.x)), I(2))), b = C.sqrt(C.div(C.sub(m, cx(z.a, R0, z.x)), I(2)));
+    return cx(a.a, z.b.n < 0n ? R.neg(b.a) : b.a, a.x || b.x);
+  },
+  exp: z => {
+    if (isZero(z)) return I(1);
+    const m = z.a.n === 0n ? R1 : expR(z.a);
+    if (isReal(z)) return cx(m, R0, true);
+    const [s, c] = sincos(z.b); return cx(R.mul(m, c), R.mul(m, s), true);
+  },
+  ln: z => {
+    if (isZero(z)) fail('Nulio logaritmas neapibrėžtas.');
+    if (isReal(z) && z.a.n > 0n) return !z.x && z.a.n === z.a.d ? I(0) : cx(lnR(z.a), R0, true);
+    const m = R.add(R.mul(z.a, z.a), R.mul(z.b, z.b));
+    return cx(R.div(lnR(m), rat(2n)), C.arg(z).a, true);
+  },
+  pow: (p, q) => {
+    if (isInt(q)) {
+      const e = q.a.n;
+      if (e === 0n) return I(1);
+      if (isZero(p)) { if (e < 0n) fail('Nulio kelti neigiamu laipsniu negalima.'); return p; }
+      const size = Math.max(...[p.a.n, p.a.d, p.b.n, p.b.d].map(v => v === 0n ? 0 : Math.log10(Number(babs(v).toString().slice(0, 15))) + Math.max(0, digitsOf(v) - 15)));
+      if (!p.x && size * Number(babs(e)) > MAX_DIGITS && size > 0) throw tooBigPow(p, q);
+      if (p.x && babs(e) > 2000n) return C.exp(C.mul(q, C.ln(p)));
+      if (!p.x && isReal(p)) {
+        if (babs(p.a.n) === 1n && p.a.d === 1n) return e % 2n === 0n ? I(1) : p;
+        const n = babs(e), r = { n: p.a.n ** n, d: p.a.d ** n };
+        return cx(e > 0n ? r : rat(r.d, r.n));
+      }
+      let r = I(1), b = p, k = babs(e);
+      while (k) { if (k & 1n) r = C.mul(r, b); k >>= 1n; if (k) b = C.mul(b, b); }
+      return e > 0n ? r : C.div(I(1), r);
+    }
+    if (isZero(p)) { if (q.a.n <= 0n) fail('Nulį kelti šiuo laipsniu negalima.'); return p; }
+    if (!p.x && !q.x && isReal(p) && isReal(q) && p.a.n > 0n && q.a.d <= 1000n) {
+      const k = Number(q.a.d), a = iroot(p.a.n, k), b = iroot(p.a.d, k);
+      if (a ** q.a.d === p.a.n && b ** q.a.d === p.a.d) return C.pow(cx(rat(a, b)), cx(rat(q.a.n)));
+    }
+    return C.exp(C.mul(q, C.ln(p)));
+  },
+};
+const PI = cx(fromF(PIF), R0, true), IM = cx(R0, R1), Ec = C.exp(I(1));
+
+// Per dideli skaičiai: skaitmenų kiekis ir pirmieji skaitmenys iš logaritmo
+class TooBig extends SkError {
+  constructor(L, sign) { // L = log10(reikšmės), trupmena
+    const e = R.floor(L), m = expR(R.mul(R.sub(L, rat(e)), LN10));
+    super('Per didelis skaičius');
+    const lost = digitsOf(e), sig = Math.max(1, Math.min(12, SIG - lost - 5));
+    this.lead = (sign < 0 ? '−' : '') + fmtSig(m, sig);
+    this.exp = e; this.small = e < 0n;
+  }
+  text() {
+    return this.small ? `≈ ${this.lead} · 10^${fmtInt(this.exp)}` : `≈ ${this.lead} · 10^${fmtInt(this.exp)}`;
+  }
+}
+const tooBigPow = (p, q) => {
+  if (!isReal(p)) return new SkError('Rezultatas per didelis: daugiau nei 100 000 skaitmenų.');
+  if (digitsOf(q.a.n) > 45) return new SkError('Laipsnio rodiklis per didelis net apytiksliam įvertinimui.');
+  const L = R.div(R.mul(q.a, lnR(R.abs(p.a))), LN10);
+  return new TooBig(L, p.a.n < 0n && q.a.n % 2n !== 0n ? -1 : 1);
+};
+const FCACHE = [1n];
+const prodRange = (a, b) => { // a..b sandauga
+  if (a > b) return 1n; if (b - a < 8) { let r = 1n; for (let i = a; i <= b; i++) r *= BigInt(i); return r; }
+  const m = (a + b) >> 1; return prodRange(a, m) * prodRange(m + 1, b);
+};
+const fact = n => {
+  if (n <= 400) { for (let i = FCACHE.length; i <= n; i++) FCACHE[i] = FCACHE[i - 1] * BigInt(i); return FCACHE[n]; }
+  return prodRange(1, n);
+};
+const factBig = n => { // n: BigInt
+  if (n < 0n) fail('Faktorialas apibrėžtas tik sveikiesiems neneigiamiems skaičiams.');
+  if (n <= 25000n) return fact(Number(n));
+  if (digitsOf(n) > 40) fail('Per didelis skaičius net apytiksliam faktorialo įvertinimui.');
+  // Stirlingo eilutė: paklaida < 1/(1680 n^7), kai n > 25000, tai < 1e-33
+  const N = rat(n), t = R.mul(R.add(N, rat(1n, 2n)), lnR(N));
+  let L = R.add(R.sub(t, N), R.div(lnR(fromF(2n * PIF)), rat(2n)));
+  L = R.add(L, rat(1n, 12n * n)); L = R.sub(L, rat(1n, 360n * n ** 3n)); L = R.add(L, rat(1n, 1260n * n ** 5n));
+  throw new TooBig(R.div(L, LN10), 1);
+};
+const BC = new Map();
+const binom = (n, k) => { // n, k: Number
+  if (k < 0 || k > n) return 0n; k = Math.min(k, n - k);
+  const key = n * 65536 + k; let r = n < 65536 ? BC.get(key) : undefined; if (r !== undefined) return r;
+  r = 1n; for (let i = 1; i <= k; i++) r = r * BigInt(n - k + i) / BigInt(i);
+  if (BC.size < 20000) BC.set(key, r); return r;
+};
+
+// ---------- formatavimas ----------
+const NB = '\u00a0';
+const group = s => { let o = s.slice(0, s.length % 3); const p = o ? [o] : []; for (let i = s.length % 3; i < s.length; i += 3) p.push(s.slice(i, i + 3)); return p.join(NB); };
+const fmtInt = n => (n < 0n ? '−' : '') + group(babs(BigInt(n)).toString());
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = e => (e < 0 ? '⁻' : '') + String(Math.abs(e)).replace(/\d/g, d => SUP[d]);
+const fmtSig = (r, p = SHOW, sci = true) => { // apvalina iki p reikšminių skaitmenų
+  if (r.n === 0n) return '0';
+  const sg = r.n < 0n ? '−' : ''; r = R.abs(r);
+  let e = digitsOf(r.n) - digitsOf(r.d);
+  if (R.cmp(r, e >= 0 ? rat(p10(e)) : rat(1n, p10(-e))) < 0) e--; // r = m·10^e, 1<=m<10
+  const k = p - 1 - e;
+  let q = k >= 0 ? divRound(r.n * p10(k), r.d) : divRound(r.n, r.d * p10(-k));
+  let s = q.toString(); if (s.length > p) { e++; s = s.slice(0, p); }
+  const trim = t => t.replace(/0+$/, '');
+  if (sci && (e > 24 || e < -7)) { const f = trim(s.slice(1)); return `${sg}${s[0]}${f ? ',' + f : ''} · 10${sup(e)}`; }
+  if (e < 0) return `${sg}0,${'0'.repeat(-e - 1)}${trim(s)}`;
+  if (s.length <= e + 1) return sg + group(s.padEnd(e + 1, '0'));
+  const f = trim(s.slice(e + 1)); return sg + group(s.slice(0, e + 1)) + (f ? ',' + f : '');
+};
+const decimalInfo = r => { // baigtinė arba periodinė dešimtainė trupmena
+  let d = r.d, a = 0, b = 0;
+  if (digitsOf(d) > 400) return null;
+  while (d % 2n === 0n) { d /= 2n; a++; } while (d % 5n === 0n) { d /= 5n; b++; }
+  const pre = Math.max(a, b), n = babs(r.n), int = n / r.d, sg = r.n < 0n ? '−' : '';
+  if (d === 1n) { const f = (n % r.d * p10(pre) / r.d).toString().padStart(pre, '0'); return { finite: true, len: pre, text: sg + group(int.toString()) + (pre ? ',' + f : '') }; }
+  let per = 1, t = 10n % d; while (t !== 1n && per <= 60) { t = t * 10n % d; per++; }
+  if (t !== 1n || pre > 20) return null;
+  const f = (n % r.d * p10(pre + per) / r.d).toString().padStart(pre + per, '0');
+  return { finite: false, len: per, text: `${sg}${group(int.toString())},${f.slice(0, pre)}(${f.slice(pre)})` };
+};
+const fmtR = (r, x) => {
+  if (x) return fmtSig(r);
+  if (r.d === 1n) return fmtInt(r.n);
+  const d = decimalInfo(r); if (d && d.finite && d.len <= 40) return d.text;
+  return `${fmtInt(r.n)}/${fmtInt(r.d)}`;
+};
+const fmt = z => {
+  if (isReal(z)) return fmtR(z.a, z.x);
+  const im = R.abs(z.b), t = fmtR(im, z.x).replace(/^1$/, '');
+  const it = (t.includes('/') || t.includes('·') ? `(${t})` : t) + 'i';
+  if (z.a.n === 0n) return (z.b.n < 0n ? '−' : '') + it;
+  return `${fmtR(z.a, z.x)} ${z.b.n < 0n ? '−' : '+'} ${it}`;
+};
+const short = (s, m = 60) => s.length > m ? `${s.slice(0, 24)}…${s.slice(-12)} (${s.replace(/\D/g, '').length} skaitm.)` : s;
+
+// ---------- reiškinių skaitymas ----------
+const FN = {}; // vardas -> {min, max, f}
+const alias = {};
+const def = (names, min, max, f) => { const [n, ...r] = names.split(' '); FN[n] = { min, max, f }; r.forEach(a => alias[a] = n); };
+const needInt = (z, w) => isInt(z) ? z.a.n : fail(`${w}: reikia sveikojo skaičiaus, o ne ${short(fmt(z))}.`);
+const needNat = (z, w, max = 1000000) => { const n = needInt(z, w); if (n < 0n) fail(`${w}: skaičius negali būti neigiamas.`); if (n > BigInt(max)) fail(`${w}: skaičius per didelis (riba ${fmtInt(max)}).`); return Number(n); };
+const needReal = (z, w) => isReal(z) ? z.a : fail(`${w}: menamiesiems skaičiams neapibrėžta.`);
+const one = I(1), two = I(2);
+const trig = z => { // sin ir cos
+  if (isReal(z)) { if (isZero(z) && !z.x) return [I(0), I(1)]; const [s, c] = sincos(z.a); return [cx(s, R0, true), cx(c, R0, true)]; }
+  const iz = C.mul(IM, z), p = C.exp(iz), q = C.exp(C.neg(iz));
+  return [C.div(C.sub(p, q), C.mul(two, IM)), C.div(C.add(p, q), two)];
+};
+const tan = z => { const [s, c] = trig(z); if (isZero(c)) fail('Tangentas šiame taške neapibrėžtas.'); return C.div(s, c); };
+const asin = z => {
+  if (isReal(z)) {
+    const a = R.abs(z.a), c = R.cmp(a, R1);
+    if (c === 0) return cx(fromF(z.a.n > 0n ? PIF / 2n : -PIF / 2n), R0, true);
+    if (c < 0) return isZero(z) ? z : cx(atanR(R.div(z.a, C.sqrt(C.sub(one, C.mul(z, z))).a)), R0, true);
+  }
+  return C.neg(C.mul(IM, C.ln(C.add(C.mul(IM, z), C.sqrt(C.sub(one, C.mul(z, z)))))));
+};
+const bigBinom = (n, k) => {
+  if (k > n) return 0n; const m = Math.min(k, n - k);
+  if (m > 20000) fail('Derinių skaičius per didelis (daugiau nei 20 000 dauginamųjų).'); return binom(n, k);
+};
+def('sqrt saknis', 1, 1, C.sqrt);
+def('cbrt', 1, 1, z => isReal(z) && z.a.n < 0n ? C.neg(FN.cbrt.f(C.neg(z))) : isZero(z) ? z : C.pow(z, cx(rat(1n, 3n))));
+def('root', 2, 2, (z, n) => { if (isZero(n)) fail('Nulinio laipsnio šaknis neapibrėžta.'); return isInt(n) && n.a.n % 2n !== 0n && isReal(z) && z.a.n < 0n ? C.neg(C.pow(C.neg(z), C.div(one, n))) : C.pow(z, C.div(one, n)); });
+def('abs modulis', 1, 1, C.abs); def('exp', 1, 1, C.exp); def('ln', 1, 1, C.ln);
+def('log lg', 1, 2, (z, b) => {
+  b = b || I(10);
+  if (isInt(z) && isInt(b) && z.a.n > 0n && b.a.n > 1n) { let n = z.a.n, k = 0; while (n % b.a.n === 0n) { n /= b.a.n; k++; } if (n === 1n) return I(k); }
+  return C.div(C.ln(z), C.ln(b));
+});
+def('log2 lb', 1, 1, z => FN.log.f(z, two));
+def('sin', 1, 1, z => trig(z)[0]); def('cos', 1, 1, z => trig(z)[1]); def('tan tg', 1, 1, tan);
+def('asin arcsin', 1, 1, asin); def('acos arccos', 1, 1, z => C.sub(C.div(PI, two), asin(z)));
+def('atan arctan arctg', 1, 1, z => isReal(z) ? (isZero(z) ? z : cx(atanR(z.a), R0, true)) : C.mul(C.div(IM, two), C.sub(C.ln(C.sub(one, C.mul(IM, z))), C.ln(C.add(one, C.mul(IM, z))))));
+def('sinh', 1, 1, z => C.div(C.sub(C.exp(z), C.exp(C.neg(z))), two)); def('cosh', 1, 1, z => C.div(C.add(C.exp(z), C.exp(C.neg(z))), two));
+def('tanh', 1, 1, z => C.div(FN.sinh.f(z), FN.cosh.f(z)));
+def('re', 1, 1, z => cx(z.a, R0, z.x)); def('im', 1, 1, z => cx(z.b, R0, z.x)); def('conj', 1, 1, z => ({ a: z.a, b: R.neg(z.b), x: z.x })); def('arg', 1, 1, C.arg);
+def('floor', 1, 1, z => cx(rat(R.floor(needReal(z, 'floor'))))); def('ceil', 1, 1, z => cx(rat(-R.floor(R.neg(needReal(z, 'ceil'))))));
+def('round apvalink', 1, 2, (z, k) => { const p = p10(k ? needNat(k, 'round', 1000) : 0), r = needReal(z, 'round'); return cx(rat(divRound(r.n * p, r.d), p)); });
+def('fact', 1, 1, z => cx(rat(factBig(needInt(z, 'Faktorialas')))));
+def('c derin', 2, 2, (n, k) => cx(rat(bigBinom(needNat(n, 'C(n; k)'), needNat(k, 'C(n; k)')))));
+def('a gretin', 2, 2, (n, k) => { const N = needNat(n, 'A(n; k)'), K = needNat(k, 'A(n; k)'); if (K > 20000) fail('Gretinių skaičius per didelis.'); return cx(rat(K > N ? 0n : prodRange(N - K + 1, N))); });
+def('p kelin', 1, 1, z => FN.fact.f(z));
+def('dbd gcd', 1, 99, (...a) => cx(rat(a.map(z => needInt(z, 'DBD')).reduce(gcd)))); def('mbk lcm', 1, 99, (...a) => cx(rat(a.map(z => babs(needInt(z, 'MBK'))).reduce((x, y) => x && y ? x / gcd(x, y) * y : 0n))));
+const ext = s => (...a) => a.reduce((x, y) => R.cmp(needReal(x, 'min/max'), needReal(y, 'min/max')) * s >= 0 ? x : y);
+def('max', 1, 99, ext(1)); def('min', 1, 99, ext(-1));
+def('fib', 1, 1, z => { let n = needNat(z, 'fib', 200000), a = 0n, b = 1n; for (const c of n.toString(2)) { const x = a * (2n * b - a), y = a * a + b * b; [a, b] = c === '1' ? [y, x + y] : [x, y]; } return cx(rat(a)); });
+
+const strip = s => { const m = { ą: 'a', č: 'c', ę: 'e', ė: 'e', į: 'i', š: 's', ų: 'u', ū: 'u', ž: 'z' }; return s.toLowerCase().replace(/[ąčęėįšųūž]/g, c => m[c]); };
+const prep = s => {
+  s = s.replace(/[×·∙⋅]/g, '*').replace(/[÷:]/g, '/').replace(/[−–—]/g, '-').replace(/\*\*/g, '^').replace(/π/g, ' pi ').replace(/√/g, ' √ ')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUP.indexOf(c)).join('')).replace(/[\u00a0\u202f]/g, ' ');
+  s = s.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?!\d)/g, m => m.replace(/ /g, ''));
+  // kablelis: funkcijose su keliais argumentais – skirtukas, kitur – dešimtainis
+  const out = [...s], st = [{ sep: false }];
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] === '(') {
+      const name = strip((/([\p{L}]+\d*)\s*$/u.exec(s.slice(0, i)) || [])[1] || ''), f = FN[alias[name] || name];
+      let d = 0, semi = false; for (let j = i; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && --d === 0) break; else if (s[j] === ';' && d === 1) semi = true; }
+      st.push({ sep: !!f && f.max > 1 && !semi });
+    } else if (out[i] === ')') { if (st.length > 1) st.pop(); }
+    else if (out[i] === ',') out[i] = st[st.length - 1].sep ? ';' : '.';
+  }
+  return out.join('');
+};
+const lex = s => {
+  const t = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m = /^(\d+\.?\d*|\.\d+)(?:e([+-]?\d+)(?![\p{L}\d]))?/iu.exec(s.slice(i));
+    if (m) {
+      const [ip, fp = ''] = m[1].split('.'), ex = Number(m[2] || 0);
+      if (Math.abs(ex) > MAX_DIGITS) fail('Skaičiaus eilė per didelė.');
+      let r = rat(BigInt((ip || '0') + fp), p10(fp.length)); r = ex >= 0 ? R.mul(r, rat(p10(ex))) : R.div(r, rat(p10(-ex)));
+      t.push({ k: 'n', v: cx(r) }); i += m[0].length; continue;
+    }
+    m = /^\p{L}+\d*/u.exec(s.slice(i));
+    if (m) {
+      let w = m[0], k = strip(w); k = alias[k] || k;
+      if (FN[k] && (k.length > 1 || /^\s*\(/.test(s.slice(i + w.length)))) t.push({ k: 'f', v: k });
+      else if (k === 'pi' || k === 'mod') t.push({ k: k === 'pi' ? 'c' : 'o', v: k });
+      else {
+        w = /^\p{L}+/u.exec(w)[0];
+        if (w.length > 1 && !(/^[xyzei]+$/.test(w))) fail(`Nesuprantu žodžio „${m[0]}“.`);
+        for (const ch of w) t.push(ch === 'i' || ch === 'e' ? { k: 'c', v: ch } : { k: 'v', v: ch });
+        i += w.length; continue;
+      }
+      i += m[0].length; continue;
+    }
+    if ('+-*/^!%°()√;='.includes(c)) { t.push({ k: 'o', v: c }); i++; continue; }
+    fail(`Nesuprantu ženklo „${c}“.`);
+  }
+  return t;
+};
+const parse = src => {
+  const t = lex(prep(src)); let i = 0, depth = 0;
+  const is = v => t[i] && t[i].k === 'o' && t[i].v === v, eat = v => is(v) ? (i++, true) : false;
+  const need = v => eat(v) || fail(`Trūksta „${v}“.`);
+  const sum = () => { if (++depth > 400) fail('Reiškinys per giliai įdėtas.'); let a = term(); for (;;) { if (eat('+')) a = { t: 'b', o: '+', a, b: term() }; else if (eat('-')) a = { t: 'b', o: '-', a, b: term() }; else { depth--; return a; } } };
+  const term = () => { let a = unary(); for (;;) {
+    if (eat('*')) a = { t: 'b', o: '*', a, b: unary() }; else if (eat('/')) a = { t: 'b', o: '/', a, b: unary() }; else if (eat('mod')) a = { t: 'b', o: 'mod', a, b: unary() };
+    else if (t[i] && (t[i].k !== 'o' || t[i].v === '(' || t[i].v === '√')) {
+      if (t[i].k === 'n' && t[i - 1].k === 'n') fail('Tarp dviejų skaičių trūksta veiksmo ženklo.');
+      a = { t: 'b', o: '*', a, b: power() };
+    } else return a; } };
+  const unary = () => eat('-') ? { t: 'neg', a: unary() } : eat('+') ? unary() : power();
+  const power = () => { const a = post(); return eat('^') ? { t: 'b', o: '^', a, b: unary() } : a; };
+  const post = () => { let a = atom(); for (;;) { if (is('!') || is('%') || is('°')) a = { t: 'p', o: t[i++].v, a }; else return a; } };
+  const atom = () => {
+    const k = t[i++]; if (!k) fail('Reiškinys nebaigtas.');
+    if (k.k === 'n') return { t: 'n', v: k.v };
+    if (k.k === 'c') return { t: 'c', v: k.v };
+    if (k.k === 'v') return { t: 'v', v: k.v };
+    if (k.k === 'f') {
+      const f = FN[k.v], args = [];
+      if (eat('(')) { do args.push(sum()); while (eat(';')); need(')'); } else args.push(power());
+      if (args.length < f.min || args.length > f.max) fail(`Funkcijai ${k.v} reikia ${f.min === f.max ? f.min : `${f.min}–${f.max}`} argum., o yra ${args.length}.`);
+      return { t: 'f', v: k.v, args };
+    }
+    if (k.v === '(') { const a = sum(); need(')'); return a; }
+    if (k.v === '√') return { t: 'f', v: 'sqrt', args: [eat('-') ? { t: 'neg', a: post() } : post()] };
+    fail(`Netikėtas ženklas „${k.v}“.`);
+  };
+  const l = sum(); let r = null; if (eat('=')) r = sum();
+  if (i < t.length) fail(`Netikėtas ženklas „${t[i].v && t[i].v.a ? fmt(t[i].v) : t[i].v}“.`);
+  return r ? { t: 'eq', a: l, b: r } : l;
+};
+const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, mod: 2, '^': 4 };
+const OPS = { '*': ' · ', '/': ' / ', '+': ' + ', '-': ' − ', mod: ' mod ', '^': '^' };
+const prec = n => n.t === 'b' ? PREC[n.o] : n.t === 'neg' ? 3 : n.t === 'n' && (n.v.a.n < 0n || !isReal(n.v) || fmt(n.v).includes('/')) ? 1.5 : 9;
+const wrap = (n, p, strict) => { const q = prec(n), s = str(n); return q < p || (strict && q === p) ? `(${s})` : s; };
+const str = n => {
+  switch (n.t) {
+    case 'n': return short(fmt(n.v)); case 'c': return n.v === 'pi' ? 'π' : n.v; case 'v': return n.v;
+    case 'neg': return '−' + wrap(n.a, 3); case 'p': return wrap(n.a, 5) + n.o;
+    case 'f': return n.v === 'sqrt' ? `√${n.args[0].t === 'n' && prec(n.args[0]) > 5 ? str(n.args[0]) : `(${str(n.args[0])})`}` : n.v === 'fact' ? wrap(n.args[0], 5) + '!' : `${n.v.length === 1 ? n.v.toUpperCase() : n.v}(${n.args.map(str).join('; ')})`;
+    case 'eq': return `${str(n.a)} = ${str(n.b)}`;
+    default: if (n.o === '*' && n.a.t === 'n' && prec(n.a) > 5 && [n.b, n.b.o === '^' ? n.b.a : 0].some(m => m && (m.t === 'c' || m.t === 'v'))) return str(n.a) + str(n.b);
+      return n.o === '^' ? (n.a.t === 'f' && n.a.v === 'sqrt' ? `(${str(n.a)})` : wrap(n.a, 4, true)) + '^' + wrap(n.b, 4) : wrap(n.a, PREC[n.o]) + OPS[n.o] + wrap(n.b, PREC[n.o], n.o !== '+' && n.o !== '*');
+  }
+};
+const evalNode = (n, log, root = true) => {
+  const sub = m => evalNode(m, log, false), N = v => ({ t: 'n', v });
+  const done = (node, v, note) => { if (log && log.length < 300) log.push(`${str(node)} ${v.x ? '≈' : '='} ${short(fmt(v))}${note || ''}`); return v; };
+  try {
+    switch (n.t) {
+      case 'n': return n.v;
+      case 'c': return n.v === 'pi' ? PI : n.v === 'e' ? Ec : IM;
+      case 'v': return fail(`Nežinau, kam lygus „${n.v}“. Jei tai lygtis, parašyk ją su „=“, pvz. 2x + 5 = 11.`);
+      case 'neg': return C.neg(sub(n.a));
+      case 'p': { const a = sub(n.a), v = n.o === '!' ? FN.fact.f(a) : n.o === '%' ? C.div(a, I(100)) : C.div(C.mul(a, PI), I(180)); return done({ ...n, a: N(a) }, v); }
+      case 'f': { if (n.v === 'exp' && n.args[0].t === 'n' && isZero(n.args[0].v)) return one; const a = n.args.map(sub); return done({ ...n, args: a.map(N) }, FN[n.v].f(...a)); }
+      case 'b': {
+        const a = sub(n.a);
+        if ((n.o === '+' || n.o === '-') && n.b.t === 'p' && n.b.o === '%') {
+          const p = sub(n.b.a), d = C.div(C.mul(a, p), I(100)), v = n.o === '+' ? C.add(a, d) : C.sub(a, d);
+          return done({ t: 'b', o: n.o, a: N(a), b: { t: 'p', o: '%', a: N(p) } }, v, ` (${short(fmt(p))} % nuo ${short(fmt(a))} yra ${short(fmt(d))})`);
+        }
+        const b = sub(n.b); let v;
+        if (n.o === '+') v = C.add(a, b); else if (n.o === '-') v = C.sub(a, b); else if (n.o === '*') v = C.mul(a, b); else if (n.o === '/') v = C.div(a, b);
+        else if (n.o === 'mod') { const x = needReal(a, 'mod'), y = needReal(b, 'mod'); if (!y.n) fail('Dalyba iš nulio neapibrėžta.'); v = cx(R.sub(x, R.mul(y, rat(R.floor(R.div(x, y))))), R0, a.x || b.x); }
+        else v = n.a.t === 'c' && n.a.v === 'e' ? C.exp(b) : C.pow(a, b);
+        if (n.o === '*' && n.b.t === 'c' && n.b.v === 'i') return v; // „2i“ – ne atskiras veiksmas
+        return done({ t: 'b', o: n.o, a: N(a), b: N(b) }, v);
+      }
+    }
+    fail('Lygybės ženklas čia netinka.');
+  } catch (e) {
+    if (e instanceof TooBig && !root) fail(`Tarpinis rezultatas ${str(n)} per didelis (${e.text()}), todėl viso reiškinio tiksliai suskaičiuoti negaliu.`);
+    throw e;
+  }
+};
+
+// ---------- pirminiai skaičiai ----------
+const modpow = (b, e, m) => { let r = 1n; b %= m; while (e) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+const SMALL = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n];
+const isPrime = n => { // deterministinis iki 3,3·10^24
+  if (n < 2n) return false; for (const p of SMALL) if (n % p === 0n) return n === p;
+  let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++; }
+  next: for (const a of SMALL) { let x = modpow(a, d, n); if (x === 1n || x === n - 1n) continue; for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) continue next; } return false; }
+  return true;
+};
+const factorize = n => {
+  if (digitsOf(n) > 30) fail('Skaidau pirminiais skaičius iki 30 skaitmenų.');
+  const f = new Map(), add = p => f.set(p, (f.get(p) || 0) + 1);
+  for (let p = 2n; p < 2000n && p * p <= n; p += p === 2n ? 1n : 2n) while (n % p === 0n) { add(p); n /= p; }
+  const rho = m => {
+    if (m === 1n) return; if (isPrime(m)) return add(m);
+    const q = isqrt(m); if (q * q === m) { rho(q); rho(q); return; }
+    for (let c = 1n; ; c++) { let x = 2n, y = 2n, d = 1n; while (d === 1n) { let q = 1n, xs = x, ys = y; for (let i = 0; i < 128; i++) { x = (x * x + c) % m; y = (y * y + c) % m; y = (y * y + c) % m; q = q * babs(x - y) % m; } d = gcd(q, m); if (d === m) { x = xs; y = ys; d = 1n; while (d === 1n) { x = (x * x + c) % m; y = (y * y + c) % m; y = (y * y + c) % m; d = gcd(babs(x - y), m); } } } if (d !== m) { rho(d); rho(m / d); return; } }
+  };
+  rho(n); return [...f].sort((a, b) => a[0] < b[0] ? -1 : 1);
+};
+const surd = n => { // n = k²·m, m be kvadratų (mažiems dalikliams)
+  let k = 1n; for (let p = 2n; p < 5000n && p * p <= n; p++) while (n % (p * p) === 0n) { n /= p * p; k *= p; }
+  const q = isqrt(n); return q * q === n ? [k * q, 1n] : [k, n];
+};
+
+// ---------- lygtys: daugianariai kaip {vienanaris: koeficientas} ----------
+const pAdd = (p, q, s = 1) => { const r = new Map(p); for (const [k, v] of q) { const w = s > 0 ? v : C.neg(v), z = r.has(k) ? C.add(r.get(k), w) : w; isZero(z) ? r.delete(k) : r.set(k, z); } return r; };
+const pMul = (p, q) => { let r = new Map(); for (const [k, v] of p) { const t = new Map(); for (const [l, w] of q) t.set([...(k + l)].sort().join(''), C.mul(v, w)); r = pAdd(r, t); } return r; };
+const toPoly = n => {
+  if (!hasVar(n)) { const v = evalNode(n); return isZero(v) ? new Map() : new Map([['', v]]); }
+  if (n.t === 'v') return new Map([[n.v, one]]);
+  if (n.t === 'neg') return pMul(new Map([['', I(-1)]]), toPoly(n.a));
+  if (n.t === 'b') {
+    if (n.o === '+' || n.o === '-') return pAdd(toPoly(n.a), toPoly(n.b), n.o === '+' ? 1 : -1);
+    if (n.o === '*') return pMul(toPoly(n.a), toPoly(n.b));
+    if (n.o === '/' && !hasVar(n.b)) return pMul(toPoly(n.a), new Map([['', C.div(one, evalNode(n.b))]]));
+    if (n.o === '^' && !hasVar(n.b)) { const e = evalNode(n.b); if (isInt(e) && e.a.n >= 0n && e.a.n <= 30n) { let r = new Map([['', one]]); const b = toPoly(n.a); for (let i = 0n; i < e.a.n; i++) r = pMul(r, b); return r; } }
+  }
+  fail('Sprendžiu lygtis, kuriose nežinomasis yra tik sudedamas, dauginamas ir keliamas sveikuoju laipsniu iki 30. Čia nežinomasis vardiklyje, šaknyje arba funkcijoje.');
+};
+const hasVar = n => n.t === 'v' || [n.a, n.b, ...(n.args || [])].some(m => m && m.t && hasVar(m));
+const polyText = (c, v) => { // c[k] – koeficientas prie v^k
+  let s = ''; for (let k = c.length - 1; k >= 0; k--) {
+    if (isZero(c[k])) continue; let z = c[k], neg = isReal(z) && z.a.n < 0n; if (neg) z = C.neg(z);
+    let t = short(fmt(z)); if (!isReal(z) || t.includes('/')) t = `(${t})`; if (k && t === '1') t = '';
+    s += (s ? (neg ? ' − ' : ' + ') : neg ? '−' : '') + t + (k ? v + (k > 1 ? sup(k) : '') : '');
+  } return s || '0';
+};
+const evalP = (c, z) => c.reduceRight((r, k) => C.add(C.mul(r, z), k), I(0));
+const derP = c => c.slice(1).map((v, k) => C.mul(v, I(k + 1)));
+const trimP = c => { while (c.length && isZero(c[c.length - 1])) c.pop(); return c; };
+const divP = (a, b) => { a = a.slice(); const q = []; for (let k = a.length - b.length; k >= 0; k--) { const f = C.div(a[k + b.length - 1], b[b.length - 1]); q[k] = f; b.forEach((v, j) => a[k + j] = C.sub(a[k + j], C.mul(f, v))); } return [q, trimP(a.slice(0, b.length - 1))]; };
+const gcdP = (a, b) => { while (b.length) [a, b] = [b, divP(a, b)[1]]; return a.map(v => C.div(v, a[a.length - 1])); };
+const numericRoots = c => { // paprastos šaknys: Durand–Kerner, tada Niutonas 60 skaitmenų tikslumu
+  const n = c.length - 1, m = c.map(v => { const w = C.div(v, c[n]); return [R.num(w.a), R.num(w.b)]; });
+  const rad = 1 + Math.max(...m.slice(0, n).map((v, k) => Math.hypot(...v) ** (1 / (n - k))));
+  let z = m.slice(0, n).map((_, k) => [rad * Math.cos(2 * Math.PI * k / n + .4), rad * Math.sin(2 * Math.PI * k / n + .4)]);
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], div = (a, b) => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  for (let it = 0; it < 2000; it++) { let mv = 0; z.forEach((v, k) => { let p = [1, 0], q = [1, 0]; for (let j = n - 1; j >= 0; j--) { p = mul(p, v); p = [p[0] + m[j][0], p[1] + m[j][1]]; } z.forEach((w, j) => { if (j !== k) q = mul(q, [v[0] - w[0], v[1] - w[1]]); }); const d = div(p, q); z[k] = [v[0] - d[0], v[1] - d[1]]; mv = Math.max(mv, Math.hypot(...d) / (1e-300 + Math.hypot(...v))); }); if (mv < 1e-14) break; }
+  const fr = x => { if (!isFinite(x)) fail('Šaknų skaičiavimas nesukonvergavo.'); return roundSig(parse(String(Math.abs(x))).v.a, 20); };
+  const d = derP(c), out = [];
+  for (const [a, b] of z) {
+    let v = cx(a < 0 ? R.neg(fr(a)) : fr(a), b < 0 ? R.neg(fr(b)) : fr(b), true), step;
+    for (let i = 0; i < 12; i++) { const e = evalP(d, v); if (isZero(e)) break; step = C.div(evalP(c, v), e); v = C.sub(v, step); if (isZero(step)) break; }
+    const s = v, eps = r => R.cmp(R.abs(r), rat(1n, p10(40))) < 0;
+    if (step && !(eps(step.a) && eps(step.b))) fail('Šaknų skaičiavimas nesukonvergavo.');
+    out.push(cx(eps(s.a) ? R0 : s.a, eps(s.b) ? R0 : s.b, true));
+  }
+  for (let i = 0; i < out.length; i++) for (let j = 0; j < i; j++) if (R.cmp(C.abs(C.sub(out[i], out[j])).a, rat(1n, p10(30))) < 0) fail('Šaknų skaičiavimas nesukonvergavo.');
+  return out;
+};
+const solvePoly = (c, v, steps) => {
+  const deg = c.length - 1, exact = c.every(z => !z.x), real = c.every(isReal);
+  if (deg === 1) { const x = C.div(C.neg(c[0]), c[1]); steps.push(`${v} = ${short(fmt(C.neg(c[0])))} / ${prec({ t: 'n', v: c[1] }) < 5 ? `(${fmt(c[1])})` : short(fmt(c[1]))} = ${short(fmt(x))}`); return [{ v: x, m: 1 }]; }
+  if (deg === 2) {
+    const [q, b, a] = c, D = C.sub(C.mul(b, b), C.mul(I(4), C.mul(a, q))), s = C.sqrt(D), a2 = C.mul(two, a);
+    steps.push(`Diskriminantas D = b² − 4ac = ${short(fmt(D))}`);
+    if (isZero(D)) { const x = C.div(C.neg(b), a2); steps.push(`D = 0, todėl viena dviguba šaknis: ${v} = −b / (2a) = ${fmt(x)}`); return [{ v: x, m: 2 }]; }
+    if (real) steps.push(D.a.n > 0n ? 'D > 0, todėl dvi realios šaknys.' : 'D < 0, todėl realių šaknų nėra, bet yra dvi menamosios.');
+    steps.push(`${v} = (−b ± √D) / (2a)`);
+    let form = null;
+    if (exact && real && s.x) { // p ± k√m
+      const N = babs(D.a.n * D.a.d); if (digitsOf(N) < 40) { const [k, m] = surd(N), kk = R.abs(R.div(rat(k, D.a.d), a2.a)), p = R.div(R.neg(b.a), a2.a);
+        const root = (kk.n === 1n ? '' : fmtInt(kk.n)) + `√${fmtInt(m)}` + (D.a.n < 0n ? '·i' : '') + (kk.d === 1n ? '' : `/${fmtInt(kk.d)}`); form = sg => (p.n === 0n ? (sg < 0 ? '−' : '') : fmtInt(p.n) + (p.d === 1n ? '' : '/' + fmtInt(p.d)) + (sg < 0 ? ' − ' : ' + ')) + root; } }
+    const flip = isReal(a2) && a2.a.n < 0n ? -1 : 1;
+    return [-1, 1].map(sg => ({ v: C.div(C.add(C.neg(b), sg * flip < 0 ? C.neg(s) : s), a2), m: 1, form: form && form(sg) }));
+  }
+  if (!exact) { steps.push('Šaknys rastos skaitiškai (60 skaitmenų tikslumu).'); return numericRoots(c).map(r => ({ v: r, m: 1 })); }
+  // bekvadratis skaidymas (Yun), kad kartotinės šaknys būtų tikslios
+  const out = []; let d = derP(c), a = gcdP(c, d), b = divP(c, a)[0], e = divP(d, a)[0], m = 1;
+  while (b.length > 1) {
+    const f = trimP(e.map((z, k) => C.sub(z, derP(b)[k] || I(0)))), g = f.length ? gcdP(b, f) : b.map(z => C.div(z, b[b.length - 1]));
+    if (g.length > 1) {
+      let p = g; const L = p.reduce((l, z) => l * z.a.d / gcd(l, z.a.d), 1n);
+      if (real) for (const r of ratRoots(p.map(z => z.a.n * L / z.a.d))) { out.push({ v: cx(r), m }); p = divP(p, [cx(R.neg(r)), one])[0]; steps.push(`Racionali šaknis ${v} = ${fmtR(r)}${m > 1 ? ` (kartotinumas ${m})` : ''}`); }
+      if (p.length === 2 || p.length === 3) { if (p.length === 3) steps.push(`Lieka kvadratinė lygtis ${polyText(p, v)} = 0`); out.push(...solvePoly(p, v, steps).map(r => ({ ...r, m }))); }
+      else if (p.length > 3) { steps.push(`Lieka ${polyText(p, v)} = 0 – šaknys rastos skaitiškai, 60 skaitmenų tikslumu.`); out.push(...numericRoots(p).map(r => ({ v: r, m }))); }
+    }
+    b = divP(b, g)[0]; e = f.length ? divP(f, g)[0] : []; m++;
+    if (m > 40) break;
+  }
+  return out;
+};
+const ratRoots = c => { // sveikieji koeficientai
+  const out = []; if (c[0] === 0n) { out.push(R0); c = c.slice(1); if (c[0] === 0n) return out; }
+  const divs = n => { n = babs(n); if (digitsOf(n) > 15) return null; let d = [1n]; for (const [p, e] of factorize(n)) d = d.flatMap(x => Array.from({ length: e + 1 }, (_, k) => x * p ** BigInt(k))); return d; };
+  const P = divs(c[0]), Q = divs(c[c.length - 1]); if (!P || !Q || P.length * Q.length > 20000) return out;
+  for (const p of P) for (const q of Q) if (gcd(p, q) === 1n) for (const s of [p, -p]) { let v = 0n, qk = 1n; for (let k = c.length - 1; k >= 0; k--) { v = v * s + c[k] * qk; qk *= q; } if (v === 0n) out.push(rat(s, q)); }
+  return out.sort(R.cmp);
+};
+
+const valueLines = z => { // papildomos to paties skaičiaus formos
+  const l = [];
+  if (z.x) return l;
+  if (isReal(z)) {
+    const r = z.a;
+    if (r.d === 1n) { const k = digitsOf(r.n); if (k > 15) l.push(`Skaitmenų: ${fmtInt(k)}`, `≈ ${fmtSig(r, 10)}`); }
+    else { const d = decimalInfo(r); if (d && d.finite && d.len <= 40) l.push(`Trupmena: ${fmtInt(r.n)}/${fmtInt(r.d)}`); else { l.push(`≈ ${fmtSig(r)}`); if (d) l.push(`${d.finite ? 'Tiksliai' : 'Periodinė trupmena'}: ${d.text}`); } if (R.cmp(R.abs(r), R1) > 0) { const w = r.n / r.d; l.push(`Mišrusis skaičius: ${fmtInt(w)} ${fmtInt(babs(r.n % r.d))}/${fmtInt(r.d)}`); } }
+  } else { if (z.a.d !== 1n || z.b.d !== 1n) l.push(`≈ ${fmt({ ...z, x: true })}`); l.push(`Modulis |z| ${C.abs(z).x ? '≈' : '='} ${fmt(C.abs(z))}`); }
+  return l;
+};
+Object.assign(SK, { SkError, TooBig, fail, rat, R, R0, R1, C, cx, I, isReal, isZero, isInt, roundSig, fact, factBig, binom, prodRange, fmtInt, fmtSig, fmtR, fmt, short, group, sup, decimalInfo, strip, parse, str, evalNode, hasVar, toPoly, polyText, solvePoly, trimP, isPrime, factorize, surd, valueLines, digitsOf, babs, gcd, NB, evalP });
+}
+
+// Tikimybės: kortos, kauliukai, loterija, bandymų serijos. Tikslus skaičiavimas ir atsitiktinis testas.
+{
+const { fail, rat, R, binom, fact, fmtInt, fmtSig, NB } = SK;
+const pct = (n, d) => {
+  if (n === 0n) return '0' + NB + '%'; if (n === d) return '100' + NB + '%';
+  const r = rat(n * 100n, d);
+  if (2n * n > d) { // arti 100 % rodom tiek skaitmenų, kad nesuapvalėtų iki 100
+    const q = rat((d - n) * 100n, d), k = Math.max(3, 2 - Math.floor(Math.log10(R.num(q)))); if (k > 30) return '≈' + NB + '100' + NB + '%';
+    const s = 10n ** BigInt(k); let t = fmtSig(rat((r.n * s * 2n + r.d) / (2n * r.d), s), 60); return t + NB + '%';
+  }
+  return fmtSig(r, 5) + NB + '%';
+};
+const oneIn = (n, d) => n === 0n ? 'niekada' : n === d ? 'visada' : fmtSig(rat(d, n), Math.max(4, SK.digitsOf(d / n) <= 15 ? SK.digitsOf(d / n) : 5));
+
+// ---------- kortos ----------
+const DECKS = { 52: 13, 36: 9, 32: 8, 24: 6 };
+const plPairs = k => `${k} ${k % 10 === 1 && k % 100 !== 11 ? 'pora' : k % 10 > 1 && (k % 100 < 10 || k % 100 > 20) ? 'poros' : 'porų'}`;
+const RANKS = { tuzas: ['tūzas', 'tūzai', 'tūzų'], karalius: ['karalius', 'karaliai', 'karalių'], dama: ['dama', 'damos', 'damų'], valetas: ['valetas', 'valetai', 'valetų'] };
+const SUITS = { sirdis: ['širdis', 'širdys', 'širdžių'], bugnas: ['būgnas', 'būgnai', 'būgnų'], kryzius: ['kryžius', 'kryžiai', 'kryžių'], vynas: ['vynas', 'vynai', 'vynų'] };
+const plural = (k, f) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? f[0] : k % 10 > 1 && (k % 100 < 10 || k % 100 > 20) ? f[1] : f[2]}`;
+const targetLabel = t => t.kind === 'pairs' ? plPairs(t.k) : t.kind === 'same' ? `${t.k} vienodos` : t.kind === 'full' ? `Full house ${t.a}+${t.b}` : t.kind === 'spec' ? plural(t.k, RANKS[t.what] || SUITS[t.what]) : { straight: 'Straight', flush: 'Flush', sf: 'Straight flush' }[t.kind] + ' ' + t.k;
+
+const partitions = (m, parts, max) => { // m = c1>=c2>=..., ne daugiau „parts“ dėmenų, kiekvienas <= max
+  const out = [], cur = [];
+  const go = (left, slots, top) => { if (!left) { out.push(cur.slice()); return; } if (!slots || top * slots < left) return; for (let c = Math.min(top, left); c >= 1; c--) { cur.push(c); go(left - c, slots - 1, c); cur.pop(); } };
+  go(m, parts, max); return out;
+};
+const patternWeight = (p, slots, cap) => { // kiek būdų: kurie rangai (rūšys) × kurios kortos
+  const mult = {}; p.forEach(c => mult[c] = (mult[c] || 0) + 1);
+  let free = slots, w = 1n; const f = [];
+  for (const c of Object.keys(mult).map(Number).sort((a, b) => b - a)) {
+    const k = mult[c]; w *= binom(free, k) * binom(cap, c) ** BigInt(k);
+    f.push(`C(${free}; ${k})·C(${cap}; ${c})${k > 1 ? SK.sup(k) : ''}`); free -= k;
+  }
+  return { w, f: f.join(' · ') || '1' };
+};
+const maskCosts = (Rn, aceLow) => { // [L][mask] -> kiek kortų trūksta iki L ilgio eilės
+  const memo = {};
+  return L => memo[L] || (memo[L] = (() => {
+    const win = []; for (let s = 0; s + L <= Rn; s++) win.push(((1 << L) - 1) << s);
+    if (aceLow && L >= 2 && L <= Rn) win.push(((1 << (L - 1)) - 1) | (1 << (Rn - 1)));
+    const a = new Uint8Array(1 << Rn).fill(99);
+    for (let m = 0; m < a.length; m++) for (const w of win) { const c = bits(w & ~m); if (c < a[m]) a[m] = c; }
+    return a;
+  })());
+};
+const bits = x => { let n = 0; while (x) { x &= x - 1; n++; } return n; };
+const MC = {};
+const cardModel = q => {
+  const Rn = q.R, Sn = q.S || 4, D = q.D, J = q.J, n = q.n, N = Rn * Sn * D + J;
+  if (n < 1 || n > N) fail(`Iš ${N} kortų negalima ištraukti ${n}.`);
+  const total = binom(N, n), cap = Sn * D, sc = Rn * D;
+  const key = Rn + '|' + q.aceLow, costs = MC[key] || (MC[key] = maskCosts(Rn, q.aceLow));
+  const ws = []; for (let w = 0; w <= Math.min(J, n); w++) if (n - w <= N - J) ws.push(w);
+  const jt = w => J ? `${w} džok.: ` : '', jf = w => J ? `C(${J}; ${w}) · ` : '';
+  const pcache = {}, rp = m => pcache[m] || (pcache[m] = partitions(m, Rn, cap).map(p => ({ p, ...patternWeight(p, Rn, cap) })));
+  const onto = (x, c) => { let s = 0n; for (let i = 0; i <= x; i++) { const v = binom(x, i) * binom((x - i) * (cap), c); s += i % 2 ? -v : v; } return s; };
+  const ontoD = (x, c) => { let s = 0n; for (let i = 0; i <= x; i++) { const v = binom(x, i) * binom((x - i) * D, c); s += i % 2 ? -v : v; } return s; };
+  const groups = (sizes, rows) => { // kiek rankų turi grupes sizes (mažėjančiai) skirtingais rangais
+    if (sizes.length > Rn) return 0n; let s = 0n;
+    for (const w of ws) for (const { p, w: wt, f } of rp(n - w)) {
+      let cost = 0; for (let i = 0; i < sizes.length && cost <= w; i++) cost += Math.max(0, sizes[i] - (p[i] || 0));
+      if (cost <= w) { const v = wt * binom(J, w); s += v; rows && rows.push([jt(w) + (p.join('-') || 'nėra kitų'), jf(w) + f, v]); }
+    } return s;
+  };
+  const straight = (L, rows) => {
+    if (L > Rn) return 0n; const c = costs(L); let s = 0n;
+    for (const w of ws) { const T = new Array(Rn + 1).fill(0); for (let m = 0; m < c.length; m++) if (c[m] <= w) T[bits(m)]++;
+      T.forEach((t, x) => { if (!t) return; const h = onto(x, n - w), v = BigInt(t) * h * binom(J, w); if (!v) return; s += v; rows && rows.push([`${jt(w)}${x} skirt. rangai`, `${jf(w)}${fmtInt(t)} rangų rinkin. × ${fmtInt(h)}`, v]); }); }
+    return s;
+  };
+  const flush = (L, rows) => {
+    let s = 0n; for (const w of ws) for (const p of partitions(n - w, Sn, sc)) if ((p[0] || 0) + w >= L) { const { w: wt, f } = patternWeight(p, Sn, sc), v = wt * binom(J, w); s += v; rows && rows.push([jt(w) + (p.join('-') || 'nėra kitų'), jf(w) + f, v]); }
+    return s;
+  };
+  const sf = (L, rows) => {
+    if (L > Rn) return 0n; const c = costs(L); let bad = 0n;
+    for (const w of ws) {
+      const T = new Array(Rn + 1).fill(0); for (let m = 0; m < c.length; m++) if (c[m] > w) T[bits(m)]++;
+      const lim = Math.min(sc, n - w), g = []; for (let k = 0; k <= lim; k++) { let v = 0n; for (let x = 0; x <= Math.min(Rn, k); x++) if (T[x]) v += BigInt(T[x]) * (D === 1 ? (x === k ? 1n : 0n) : ontoD(x, k)); g.push(v); }
+      let P = [1n]; for (let i = 0; i < Sn; i++) { const Q = new Array(Math.min(P.length + g.length - 1, n - w + 1)).fill(0n); P.forEach((a, i) => g.forEach((b, j) => { if (i + j < Q.length) Q[i + j] += a * b; })); P = Q; }
+      const v = (P[n - w] || 0n) * binom(J, w); bad += v;
+      rows && rows.push([`${jt(w)}be straight flush ${L}`, `${jf(w)}[x${SK.sup(n - w)}] (${g.map((a, k) => a ? fmtInt(a) + (k ? 'x' + (k > 1 ? SK.sup(k) : '') : '') : '').filter(Boolean).join(' + ')})${SK.sup(Sn)}`, v]);
+    }
+    rows && rows.push(['Visos rankos minus „be“', `${fmtInt(total)} − ${fmtInt(bad)}`, total - bad]); return total - bad;
+  };
+  const spec = (K, k, rows) => { let s = 0n; for (let j = k; j <= Math.min(K, n); j++) { const v = binom(K, j) * binom(N - K, n - j); if (!v) continue; s += v; rows && rows.push([`tiksliai ${j}`, `C(${K}; ${j}) · C(${N - K}; ${n - j})`, v]); } return s; };
+  const atLeast = (t, rows, d = 0) => {
+    const k = t.k + d;
+    if (t.kind === 'pairs') return groups(new Array(k).fill(2), rows); if (t.kind === 'same') return groups([k], rows);
+    if (t.kind === 'full') return groups([t.a, t.b], rows); if (t.kind === 'straight') return straight(k, rows);
+    if (t.kind === 'flush') return flush(k, rows); if (t.kind === 'sf') return sf(k, rows);
+    return spec(RANKS[t.what] ? cap : sc, k, rows);
+  };
+  return { N, total, atLeast };
+};
+const METHOD = {
+  pairs: 'Išvardijami visi būdai, kaip kortos pasiskirsto pagal rangus (2-2-1 reiškia: dviejų rangų po 2 kortas, vieno – 1), ir sudedami tie, kur užtenka porų.',
+  same: 'Išvardijami visi kortų pasiskirstymai pagal rangus ir sudedami tie, kur kurio nors rango užtenka.',
+  full: 'Išvardijami visi kortų pasiskirstymai pagal rangus ir sudedami tie, kur yra abi reikiamos grupės.',
+  straight: 'Suskaičiuojama, kiek skirtingų rangų rinkinių turi pakankamai ilgą eilę, ir kiek būdų surinkti kortas kiekvienam rinkiniui.',
+  flush: 'Išvardijami visi kortų pasiskirstymai pagal 4 rūšis ir sudedami tie, kur vienos rūšies užtenka.',
+  sf: 'Skaičiuojama atvirkščiai: kiek rankų neturi tokios vienos rūšies eilės. Vienos rūšies variantai surašomi į daugianarį ir pakeliami rūšių skaičiumi; likusios rankos eilę turi.',
+  spec: 'Sudedama, kiek rankų turi tiksliai tiek, vienu daugiau ir t. t. reikiamų kortų.',
+};
+const cardsResult = q => {
+  const m = cardModel(q), T = m.total, rows = [], steps = [{ h: 'Kiek iš viso rankų', l: [`C(${m.N}; ${q.n}) = ${fmtInt(T)}`] }], targets = [];
+  for (const t of q.targets) {
+    const det = [], ge = m.atLeast(t, det), eq = t.kind === 'full' ? null : ge - m.atLeast(t, null, 1), label = targetLabel(t);
+    rows.push({ label, ge, eq, order: ge });
+    targets.push({ label: 'Bent ' + label, n: ge, d: T, t, eq: false }); if (eq !== null) targets.push({ label: 'Tiksliai ' + label, n: eq, d: T, t, eq: true });
+    steps.push({ h: label, l: [METHOD[t.kind]], rows: det.map(([a, b, v]) => [a, b, fmtInt(v)]), end: `Iš viso ${fmtInt(ge)} iš ${fmtInt(T)} = ${pct(ge, T)}${ge && ge !== T ? `, t. y. 1 iš ${oneIn(ge, T)}` : ''}` });
+  }
+  rows.sort((a, b) => a.order < b.order ? -1 : a.order > b.order ? 1 : 0);
+  const poss = rows.filter(r => r.ge > 0n), notes = [];
+  const has = k => q.targets.some(t => t.kind === k);
+  notes.push('„Bent“ reiškia tiek arba daugiau, pvz. flush 8 įeina ir į flush 6. „Tiksliai“ – geriausia tos rūšies kombinacija yra būtent tokia.');
+  if (has('pairs')) notes.push('Trys ar keturios vienodos kortos laikomos viena pora.');
+  if (has('full')) { const f = q.targets.find(t => t.kind === 'full'); notes.push(`Full house ${f.a}+${f.b}: vieno rango bent ${f.a} kortos ir kito rango bent ${f.b}.`); }
+  if (has('straight') || has('sf')) notes.push(q.aceLow ? 'Tūzas eilėje gali būti ir žemiausias, ir aukščiausias.' : 'Tūzas eilėje tik aukščiausias.');
+  if (q.J) notes.push('Džokeris pakeičia bet kurią kortą' + (has('spec') ? ', bet konkrečių kortų (pvz. tūzų) skaičiuje nedalyvauja.' : '.'));
+  if (q.D > 1 && has('flush')) notes.push('Kelios kaladės: dvi vienodos kortos (pvz. du pikų tūzai) į flush skaičiuojamos abi.');
+  const best = poss[0];
+  return {
+    type: 'Kortos', title: `${q.n} kort. iš ${m.N}`,
+    answer: !best ? 'Tokių kombinacijų surinkti neįmanoma.' : rows.length === 1 ? pct(best.ge, T) : `Stipriausia (rečiausia): ${best.label}`,
+    sub: best ? (best.ge === T ? 'Pavyksta visada.' : `${rows.length === 1 ? best.label + ': v' : pct(best.ge, T) + ', v'}idutiniškai 1 kartą iš ${oneIn(best.ge, T)}`) : '',
+    table: { head: ['Kombinacija', 'Bent', '1 iš', 'Tiksliai tiek'], rows: rows.map(r => [r.label, pct(r.ge, T), oneIn(r.ge, T), r.eq === null ? '–' : pct(r.eq, T)]), bars: rows.map(r => R.num(rat(r.ge * 100n, T))) },
+    steps, notes, targets, sim: { kind: 'cards', q }, form: q,
+  };
+};
+const cardsText = q => { // kanoninė užduoties forma, kurią tas pats skaitytuvas supranta
+  const p = [`${q.n} kortų iš ${q.R * 4} kortų kaladės`]; if (q.D > 1) p.push(`${q.D} kaladės`); if (q.J) p.push(`${q.J} džokeriai`);
+  if (q.aceLow !== (q.R === 13)) p.push(q.aceLow ? 'tūzas ir žemas' : 'tūzas tik aukštas');
+  const by = k => q.targets.filter(t => t.kind === k), ks = k => by(k).map(t => t.k).join(' ');
+  if (ks('pairs')) p.push(`${ks('pairs')} poros`); if (ks('same')) p.push(`${ks('same')} vienodos`);
+  if (by('full').length) p.push('full house ' + by('full').map(t => `${t.a}+${t.b}`).join(' '));
+  if (ks('straight')) p.push('straight ' + ks('straight')); if (ks('flush')) p.push('flush ' + ks('flush')); if (ks('sf')) p.push('straight flush ' + ks('sf'));
+  for (const w in { ...RANKS, ...SUITS }) { const l = by('spec').filter(t => t.what === w); if (l.length) p.push(l.map(t => t.k).join(' ') + ' ' + (RANKS[w] || SUITS[w])[1]); }
+  return p.join('; ');
+};
+
+// ---------- kitos tikimybės ----------
+const chance = (o, list, T) => { // list: {label, n}
+  const single = list.length === 1;
+  return { ...o, answer: single ? pct(list[0].n, T) : o.answer, sub: single ? (list[0].n === 0n ? 'Tai neįmanoma.' : list[0].n === T ? 'Tai pavyksta visada.' : `${list[0].label}: vidutiniškai 1 kartą iš ${oneIn(list[0].n, T)}`) : o.sub,
+    table: { head: [o.col || 'Įvykis', 'Tikimybė', '1 iš', 'Palankių variantų'], rows: list.map(x => [x.label, pct(x.n, T), oneIn(x.n, T), fmtInt(x.n).length > 40 ? SK.short(fmtInt(x.n)) : fmtInt(x.n)]), bars: list.map(x => R.num(rat(x.n * 100n, T))) },
+    targets: list.map(x => ({ label: x.label, n: x.n, d: T })) };
+};
+const CMP = { ge: ['bent', (a, b) => a >= b], le: ['ne daugiau kaip', (a, b) => a <= b], eq: ['tiksliai', (a, b) => a === b] };
+const diceResult = q => { // {n, s, mode: sum|face|same|dist, cmp, k, face}
+  const { n, s } = q; if (n < 1 || n > 100 || s < 2 || s > 100) fail('Kauliukų gali būti 1–100, sienelių 2–100.');
+  const T = BigInt(s) ** BigInt(n), steps = [{ h: 'Iš viso variantų', l: [`${s}${SK.sup(n)} = ${fmtInt(T)}`] }], o = { type: 'Kauliukai', title: `${n} kaul. po ${s} sieneles`, steps, notes: [] };
+  if (q.mode === 'sum' || q.mode === 'dist') {
+    let P = [1n]; for (let i = 0; i < n; i++) { const Q = new Array(P.length + s).fill(0n); let w = 0n; for (let j = 0; j < Q.length; j++) { if (j - 1 >= 0 && j - 1 < P.length) w += P[j - 1]; if (j - 1 - s >= 0) w -= P[j - 1 - s] || 0n; Q[j] = w; } P = Q; }
+    const at = x => P[x] || 0n;
+    if (q.mode === 'dist') {
+      const l = []; for (let x = n; x <= n * s; x++) l.push({ label: `Suma ${x}`, n: at(x) });
+      steps.push({ h: 'Sumos', l: ['Kauliukai pridedami po vieną: kiekvienai sumai sudedami visi būdai ją gauti.'] });
+      const mean = rat(BigInt(n * (s + 1)), 2n); return { ...chance({ ...o, col: 'Suma', answer: `Vidutinė suma ${SK.fmtR(mean)}`, sub: 'Visų sumų tikimybės – lentelėje' }, l, T), sim: { kind: 'dice', q } };
+    }
+    const f = CMP[q.cmp][1], rows = []; let c = 0n; for (let x = n; x <= n * s; x++) if (f(x, q.k)) { c += at(x); rows.push([`suma ${x}`, '', fmtInt(at(x))]); }
+    steps.push({ h: 'Palankūs variantai', l: ['Kiekvienai tinkamai sumai suskaičiuota, keliais būdais ji iškrenta.'], rows, end: `Iš viso ${fmtInt(c)} iš ${fmtInt(T)} = ${pct(c, T)}` });
+    return { ...chance(o, [{ label: `Suma ${CMP[q.cmp][0]} ${q.k}`, n: c }], T), sim: { kind: 'dice', q } };
+  }
+  if (q.mode === 'face') {
+    if (q.face > s || q.face < 1) fail(`Kauliukas su ${s} sienelėm neturi akučių skaičiaus ${q.face}.`);
+    const rows = []; let c = 0n; for (let j = 0; j <= n; j++) if (CMP[q.cmp][1](j, q.k)) { const v = binom(n, j) * BigInt(s - 1) ** BigInt(n - j); c += v; rows.push([`tiksliai ${j}`, `C(${n}; ${j}) · ${s - 1}${SK.sup(n - j)}`, fmtInt(v)]); }
+    steps.push({ h: 'Palankūs variantai', l: [], rows, end: `Iš viso ${fmtInt(c)} iš ${fmtInt(T)} = ${pct(c, T)}` });
+    return { ...chance(o, [{ label: `Skaičius ${q.face} iškrenta ${CMP[q.cmp][0]} ${q.k} k.`, n: c }], T), sim: { kind: 'dice', q } };
+  }
+  const below = k => { let P = [1n]; for (let i = 0; i < s; i++) { const Q = new Array(n + 1).fill(0n); P.forEach((a, x) => { for (let j = 0; j < k && x + j <= n; j++) Q[x + j] += a * binom(n - x, j); }); P = Q; } return P[n] || 0n; };
+  const bad = below(q.k), c = q.cmp === 'eq' ? below(q.k + 1) - bad : T - bad;
+  steps.push({ h: 'Palankūs variantai', l: [`Variantų, kur nė vienas skaičius nepasikartoja ${q.k} kartų: ${fmtInt(bad)}`, `Palankių: ${fmtInt(c)}`] });
+  return { ...chance(o, [{ label: `${CMP[q.cmp === 'eq' ? 'eq' : 'ge'][0]} ${q.k} vienodi`, n: c }], T), sim: { kind: 'dice', q: { ...q, cmp: q.cmp === 'eq' ? 'eq' : 'ge' } } };
+};
+const lottoResult = q => { // {n, k, n2, k2}
+  const { n, k, n2 = 0, k2 = 0 } = q; if (k > n || k < 1 || k2 > n2 || n > 1000 || n2 > 1000 || k > 40 || k2 > 40) fail('Tokios loterijos nesuprantu: turi būti „kiek iš kiek“, pvz. 6 iš 48.');
+  const T = binom(n, k) * (n2 ? binom(n2, k2) : 1n), l = [], rows = [];
+  for (let a = k; a >= 0; a--) for (let b = k2; b >= 0; b--) {
+    const v = binom(k, a) * binom(n - k, k - a) * (n2 ? binom(k2, b) * binom(n2 - k2, k2 - b) : 1n); if (!v) continue;
+    const label = `Atspėta ${a}${n2 ? ` + ${b}` : ''}`; l.push({ label, n: v, key: a * 64 + b }); rows.push([label, `C(${k}; ${a})·C(${n - k}; ${k - a})${n2 ? `·C(${k2}; ${b})·C(${n2 - k2}; ${k2 - b})` : ''}`, fmtInt(v)]);
+  }
+  return { ...chance({ type: 'Loterija', title: `${k} iš ${n}${n2 ? ` + ${k2} iš ${n2}` : ''}`, col: 'Rezultatas', answer: `Pilnas laimėjimas: 1 iš ${fmtInt(T)}`, sub: `Tikimybė vienu bilietu ${pct(1n, T)}`, notes: ['Laikoma, kad žaidėjas pažymi tiek pat skaičių, kiek ištraukiama.'], steps: [{ h: 'Iš viso variantų', l: [`C(${n}; ${k})${n2 ? ` · C(${n2}; ${k2})` : ''} = ${fmtInt(T)}`] }, { h: 'Kiekvienas rezultatas', l: [], rows }] }, l, T), sim: { kind: 'lotto', q, keys: l.map(x => x.key) } };
+};
+const trialsResult = q => { // {n, p: trupmena, cmp, k, what}
+  const { n, p, k } = q; if (n < 1 || n > 5000) fail('Bandymų gali būti nuo 1 iki 5000.'); if (p.n < 0n || p.n > p.d) fail('Tikimybė turi būti nuo 0 iki 1 (arba nuo 0 % iki 100 %).');
+  const T = p.d ** BigInt(n), a = p.n, b = p.d - p.n, rows = []; let c = 0n;
+  for (let j = 0; j <= n; j++) if (CMP[q.cmp][1](j, k)) { const v = binom(n, j) * a ** BigInt(j) * b ** BigInt(n - j); c += v; if (rows.length < 200) rows.push([`tiksliai ${j}`, `C(${n}; ${j}) · ${SK.fmtR(p)}^${j} · ${SK.fmtR(rat(b, p.d))}^${n - j}`, pct(v, T)]); }
+  const r = chance({ type: q.what === 'herbai' ? 'Monetos' : 'Bandymai', title: `${n} band., sėkmės tikimybė ${pct(p.n, p.d)}`, notes: ['Bandymai nepriklauso vienas nuo kito.'], steps: [{ h: 'Bernulio formulė', l: ['P(tiksliai j) = C(n; j) · p^j · (1 − p)^(n − j)'], rows, end: `Suma: ${pct(c, T)}` }] }, [{ label: `${CMP[q.cmp][0]} ${k} ${q.what || 'sėkm.'}`, n: c }], T);
+  if (SK.digitsOf(T) > 40) { r.table.head = r.table.head.slice(0, 3); r.table.rows = r.table.rows.map(x => x.slice(0, 3)); }
+  return { ...r, sim: { kind: 'trials', q: { n, k, cmp: q.cmp, p: R.num(p) } } };
+};
+
+// ---------- atsitiktinis testas ----------
+const makeRng = seed => { // xoshiro128**
+  let [a, b, c, d] = seed; if (!(a | b | c | d)) a = 1;
+  const f = () => { const t = b << 9; let r = Math.imul(b, 5); r = Math.imul((r << 7) | (r >>> 25), 9) >>> 0; c ^= a; d ^= b; b ^= c; a ^= d; c ^= t; d = (d << 11) | (d >>> 21); return r; };
+  for (let i = 0; i < 50; i++) f(); return f;
+};
+const makeSim = (sim, seed) => { // grąžina { run(k), counts() } – skaičiuoja kiekvieną ranką tiesiogiai, be tikslių formulių
+  const rnd = makeRng(seed), F = 1 / 4294967296, q = sim.q;
+  if (sim.kind === 'cards') {
+    const Rn = q.R, Sn = q.S || 4, M = Rn * Sn * q.D, N = M + q.J, n = q.n, deck = new Uint16Array(N).map((_, i) => i), cr = new Uint8Array(N), cs = new Uint8Array(N);
+    for (let i = 0; i < M; i++) { cr[i] = i % Rn; cs[i] = Math.floor(i / Rn) % Sn; }
+    const W = Math.min(q.J, n), run = new Uint8Array((W + 1) << Rn); // ilgiausia eilė su w džokerių
+    for (let w = 0; w <= W; w++) for (let m = 0; m < 1 << Rn; m++) {
+      let best = 0; const seq = []; if (q.aceLow) seq.push(m >> (Rn - 1) & 1); for (let r = 0; r < Rn; r++) seq.push(m >> r & 1);
+      for (let s = 0; s < seq.length; s++) { let miss = 0; for (let e = s; e < seq.length && e - s < Rn; e++) { if (!seq[e] && ++miss > w) break; if (e - s + 1 > best) best = e - s + 1; } }
+      run[(w << Rn) + m] = best;
+    }
+    const need = k => q.targets.some(t => t.kind === k), dG = need('pairs') || need('same') || need('full'), dM = need('straight') || need('sf'), dS = need('flush');
+    const H = { pairs: new Float64Array(64), same: new Float64Array(256), straight: new Float64Array(64), flush: new Float64Array(256), sf: new Float64Array(64) };
+    const fulls = q.targets.filter(t => t.kind === 'full'), fc = new Float64Array(fulls.length), specs = q.targets.filter(t => t.kind === 'spec');
+    const RI = { tuzas: 1, karalius: 2, dama: 3, valetas: 4 }, SI = { sirdis: 0, bugnas: 1, kryzius: 2, vynas: 3 };
+    const sp = specs.map(t => ({ rank: RI[t.what] ? Rn - RI[t.what] : -1, suit: SI[t.what], h: new Float64Array(n + 1) }));
+    const cnt = new Uint8Array(Rn), sc = new Uint8Array(Sn), sm = new Uint16Array(Sn); let trials = 0;
+    return {
+      run(k) {
+        for (let z = 0; z < k; z++) {
+          cnt.fill(0); sc.fill(0); sm.fill(0); let w = 0;
+          for (let i = 0; i < n; i++) { const j = i + Math.floor(rnd() * F * (N - i)), c = deck[j]; deck[j] = deck[i]; deck[i] = c; if (c >= M) w++; else { const r = cr[c], s = cs[c]; cnt[r]++; sc[s]++; sm[s] |= 1 << r; } }
+          if (dG) {
+            let p = 0, o = 0, c1 = 0, c2 = 0; for (let r = 0; r < Rn; r++) { const c = cnt[r]; if (c > 1) p++; else if (c === 1) o++; if (c > c1) { c2 = c1; c1 = c; } else if (c > c2) c2 = c; }
+            H.same[c1 + w]++; if (w) { const u = w < o ? w : o; p += u + ((w - u) >> 1); if (p > Rn) p = Rn; } H.pairs[p]++;
+            for (let f = 0; f < fulls.length; f++) { const a = fulls[f].a - c1, b = fulls[f].b - c2; if ((a > 0 ? a : 0) + (b > 0 ? b : 0) <= w) fc[f]++; }
+          }
+          if (dM) { let u = 0, b = 0; const o = w << Rn; for (let s = 0; s < Sn; s++) { u |= sm[s]; const v = run[o + sm[s]]; if (v > b) b = v; } H.sf[b]++; H.straight[run[o + u]]++; }
+          if (dS) { let b = 0; for (let s = 0; s < Sn; s++) if (sc[s] > b) b = sc[s]; H.flush[b + w]++; }
+          for (const s of sp) s.h[s.rank >= 0 ? cnt[s.rank] : sc[s.suit]]++;
+        } trials += k;
+      },
+      counts() { const out = [], sum = (h, k) => { let s = 0; for (let i = k; i < h.length; i++) s += h[i]; return s; }; for (const t of q.targets) { if (t.kind === 'full') out.push(fc[fulls.indexOf(t)]); else { const h = t.kind === 'spec' ? sp[specs.indexOf(t)].h : H[t.kind]; out.push(sum(h, t.k), h[t.k] || 0); } } return out; },
+    };
+  }
+  if (sim.kind === 'dice') {
+    const { n, s, mode } = q, h = new Float64Array(n * s + 2), c = new Uint8Array(s + 1), ok = q.cmp && CMP[q.cmp][1];
+    return { run(k) { for (let z = 0; z < k; z++) { let v = 0; if (mode === 'same') { c.fill(0); for (let i = 0; i < n; i++) { const x = ++c[Math.floor(rnd() * F * s)]; if (x > v) v = x; } } else if (mode === 'face') { for (let i = 0; i < n; i++) if (Math.floor(rnd() * F * s) + 1 === q.face) v++; } else for (let i = 0; i < n; i++) v += Math.floor(rnd() * F * s) + 1; h[v]++; } },
+      counts() { if (mode === 'dist') return [...h.slice(n, n * s + 1)]; let t = 0; h.forEach((x, v) => { if (ok(v, q.k)) t += x; }); return [t]; } };
+  }
+  if (sim.kind === 'lotto') {
+    const { n, k, n2 = 0, k2 = 0 } = q, A = new Uint16Array(n).map((_, i) => i), B = new Uint16Array(n2).map((_, i) => i), h = new Float64Array(64 * 64);
+    const draw = (D, m) => { let c = 0; for (let i = 0; i < m; i++) { const j = i + Math.floor(rnd() * F * (D.length - i)), x = D[j]; D[j] = D[i]; D[i] = x; if (x < m) c++; } return c; };
+    return { run(t) { for (let z = 0; z < t; z++) h[draw(A, k) * 64 + draw(B, k2)]++; }, counts: () => sim.keys.map(i => h[i]) };
+  }
+  const { n, k, p } = q, ok = CMP[q.cmp][1]; let c = 0;
+  return { run(t) { for (let z = 0; z < t; z++) { let v = 0; for (let i = 0; i < n; i++) if (rnd() * F < p) v++; if (ok(v, k)) c++; } }, counts: () => [c] };
+};
+const erfc = x => { const t = 1 / (1 + .5 * x); return t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277))))))))); };
+const poisTail = (c, m) => { let t = Math.exp(-m), lo = 0; for (let i = 0; i < c; i++) { lo += t; t *= m / (i + 1); } return Math.min(1, 2 * Math.min(lo + t, 1 - lo)); }; // t = P(X=c)
+const judge = (targets, counts, T) => { // palygina testą su tiksliu atsakymu
+  const rows = targets.map((t, i) => {
+    const p = R.num(rat(t.n, t.d)), c = counts[i], m = p * T, sd = Math.sqrt(m * (1 - p)), r = T - m; let pv;
+    if (t.n === 0n || t.n === t.d) pv = c === (t.n === 0n ? 0 : T) ? 1 : 0; else if (m < 50) pv = poisTail(c, m); else if (r < 50) pv = poisTail(T - c, r); else pv = erfc(Math.abs(c - m) / sd / Math.SQRT2);
+    const rare = t.n > 0n && t.n < t.d && Math.min(m, r) < 5;
+    return { label: t.label, exact: pct(t.n, t.d), test: pct(BigInt(c), BigInt(T)), count: c, expected: m, margin: 196 * sd / T, diff: (c / T - p) * 100, verdict: pv < 1e-4 ? 'bad' : rare ? 'rare' : 'ok' };
+  });
+  return { rows, trials: T, bad: rows.filter(r => r.verdict === 'bad').length, rare: rows.filter(r => r.verdict === 'rare').length };
+};
+Object.assign(SK, { pct, oneIn, cardModel, cardsResult, cardsText, targetLabel, diceResult, lottoResult, trialsResult, makeSim, judge, RANKS, SUITS, DECKS });
+}
+
+// Užduoties supratimas: tekstas -> užduotis -> rezultatas.
+{
+const { fail, rat, R, C, cx, I, fmt, fmtInt, fmtR, short, strip, binom, prodRange, fact, NB } = SK;
+const WORDS = [['dvylik', 12], ['trylik', 13], ['keturiolik', 14], ['penkiolik', 15], ['sesiolik', 16], ['septyniolik', 17], ['astuoniolik', 18], ['devyniolik', 19], ['vienuolik', 11], ['dvidesimt', 20], ['trisdesimt', 30], ['desimt', 10]];
+const SMALLW = { viena: 1, vienas: 1, vieno: 1, vienos: 1, du: 2, dvi: 2, dvieju: 2, trys: 3, tris: 3, triju: 3, keturi: 4, keturios: 4, keturis: 4, keturias: 4, keturiu: 4, penki: 5, penkios: 5, penkis: 5, penkias: 5, penkiu: 5, sesi: 6, sesios: 6, sesis: 6, sesias: 6, sesiu: 6, septyni: 7, septynios: 7, septynis: 7, septynias: 7, septyniu: 7, astuoni: 8, astuonios: 8, astuonis: 8, astuonias: 8, astuoniu: 8, devyni: 9, devynios: 9, devynis: 9, devynias: 9, devyniu: 9 };
+const digits = s => s.replace(/[a-z]+/g, w => { if (SMALLW[w]) return SMALLW[w]; for (const [k, v] of WORDS) if (w.startsWith(k)) return v; return w; });
+const NUM = '(-?\\d+(?:[.,]\\d+)?)';
+const num = s => { s = s.replace(',', '.').replace(/ /g, ''); const [a, b = ''] = s.split('.'); return rat(BigInt(a + b), 10n ** BigInt(b.length)); };
+const joinThousands = s => s.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?!\d)/g, m => m.replace(/ /g, ''));
+
+// kiek kartų testuoti: „15 mln kartų“, „patikrink 1000000 kartų“
+const takeTrials = s => {
+  let trials = 0;
+  s = s.replace(/(\d{1,3}(?: \d{3})+|\d+(?:[.,]\d+)?)\s*(mln|milijon[a-z]*|tukst[a-z]*)\b\.?\s*(?:(?:kart|karr|kort|bandym|test|simuliacij|dalijim|ran[kd]|metim)[a-z]*)?/g, (m, a, u) => { trials = Math.round(parseFloat(a.replace(/ /g, '').replace(',', '.')) * (u[0] === 'm' ? 1e6 : 1e3)); return ' ; '; });
+  if (!trials) s = s.replace(/(?:test|simuliuo|patikrin)[a-z]*\s*(\d{1,3}(?: \d{3})+|\d{3,})\s*(?:kart[a-z]*)?|(\d{1,3}(?: \d{3})+|\d{4,})\s*(?:kart|simuliacij|test|dalijim)[a-z]*/g, (m, a, b) => { trials = Number((a || b).replace(/ /g, '')); return ' ; '; });
+  return [s, trials];
+};
+
+const KW = [
+  ['sf', /straight\s*-?\s*flush[a-z]*|str[ei]it[a-z]*\s*-?\s*fl[aeou]s[a-z]*|spalvot[a-z]* eil[a-z]*/], ['full', /full?\s*-?\s*haus[a-z]*|full?\s*-?\s*house[a-z]*/],
+  ['flush', /fl[aeou]s[a-z]*/], ['straight', /straight[a-z]*|stre?it[a-z]*|eil(?:e|es|iu|ese)\b/],
+  ['pairs', /por(?:a|os|as|u|omis)\b|pairs?\b/], ['same', /vienod[a-z]*|of a kind/], ['same3', /trijul[a-z]*|trips\b|\bset(?:as|ai)?\b/], ['same4', /quads?\b|kare\b|ketvert[a-z]*/],
+  ['tuzas', /tuz[a-z]*/], ['karalius', /karal[a-z]*/], ['dama', /dam(?:a|os|as|u)\b/], ['valetas', /valet[a-z]*/],
+  ['sirdis', /sird[a-z]*/], ['bugnas', /bugn[a-z]*/], ['kryzius', /kryz[a-z]*/], ['vynas', /pik(?:as|ai|u|us)\b|vyn(?:as|ai|u|us)\b/],
+];
+const BEFORE = new Set(['pairs', 'same', 'tuzas', 'karalius', 'dama', 'valetas', 'sirdis', 'bugnas', 'kryzius', 'vynas']);
+const STRONG = /vienos rusies|kort[a-z]* is eiles|flush|flash|straight|streit|strit|full?\s*-?\s*(?:house|haus)|\bquads?\b|\btrips\b|\bkare\b/;
+const CARDY = /kort|kalad|poker|\bcards?\b/;
+const parseCards = s => {
+  const warn = [], q = { R: 13, D: 1, J: 0, n: 0, aceLow: null, targets: [] };
+  s = s.replace(/vienos rusies is eiles|is eiles vienos rusies/g, 'straight flush').replace(/vienos (?:rusies|spalvos)/g, 'flush').replace(/\bis eiles\b/g, 'straight');
+  s = digits(s).replace(/cards?\b/g, 'kortu');
+  s = s.replace(/tuz[a-z]* tik (?:aukst|virs)[a-z]*/g, () => { q.aceLow = false; return ' ; '; }).replace(/tuz[a-z]* (?:ir|gali buti) zem[a-z]*/g, () => { q.aceLow = true; return ' ; '; });
+  let deck = 0; const setDeck = v => { deck = Number(v); return ' ; '; };
+  s = s.replace(/(?:\bis\s+)?(?:standartin[a-z]*\s+)?\b(\d+)\s*kort[a-z]*\s*kalad[a-z]*/g, (m, a) => setDeck(a)).replace(/kalad[a-z]*\s*(?:is|po|dydis|:)?\s*(24|32|36|52|54)\b(?:\s*kort[a-z]*)?/g, (m, a) => setDeck(a));
+  s = s.replace(/(?:\bis\s+)?(\d+)\s*kalad[a-z]*/g, (m, a) => { q.D = Number(a); return ' ; '; }).replace(/\b(?:is|po)\s+(24|32|36|52|54)\b(?:\s*kort[a-z]*)?/g, (m, a) => setDeck(a)).replace(/kalad[a-z]*/g, ' ');
+  s = s.replace(/be (?:dz|j)oker[a-z]*/g, ' ; ').replace(/(?:(?:\bir|\bsu)\s+)?(\d+)?\s*(?:dz|j)oker[a-z]*/g, (m, a) => { q.J = a ? Number(a) : 1; return ' ; '; });
+  if (deck === 54) { deck = 52; q.J = q.J || 2 * q.D; }
+  if (deck) { if (deck % 4 || deck < 16 || deck > 52) fail(`Kaladės iš ${deck} kortų nesuprantu. Tinka 52, 36, 32, 24 ar kitas iš 4 dalus skaičius nuo 16 iki 52.`); q.R = deck / 4; }
+  if (q.D < 1 || q.D > 8) fail('Kaladžių gali būti nuo 1 iki 8.'); if (q.J > 8) fail('Džokerių gali būti nuo 0 iki 8.');
+  if (q.aceLow === null) q.aceLow = q.R === 13;
+  // full house viduje „quads +3“ reiškia 4+3
+  s = s.replace(/(full?\s*-?\s*(?:house|haus)[a-z]*)([^\n;.]*)/g, (m, a, b) => { const c = b.search(/flush|straight|str[ei]it|por(?:os|as|u)\b/); const x = c < 0 ? b : b.slice(0, c), y = c < 0 ? '' : b.slice(c); return a + x.replace(/quads?|kare|ketvert[a-z]*/g, ' 4 ').replace(/trips|trijul[a-z]*|\bset[a-z]*/g, ' 3 ').replace(/pora\b/g, ' 2 ') + y; });
+  s = s.replace(/(\d+)\s*(?:-|–|—|\biki\b)\s*(\d+)/g, (m, a, b) => { a = +a; b = +b; return b > a && b - a < 30 ? Array.from({ length: b - a + 1 }, (_, i) => a + i).join(' ') : `${a} + ${b}`; });
+  s = s.replace(/(\d)\s*,\s*(?=\d)/g, '$1 ').replace(/(\d)\s+ir\s+(?=\d)/g, '$1 ');
+  // žodžiai -> ženklai
+  const t = []; let i = 0;
+  scan: while (i < s.length) {
+    const rest = s.slice(i), edge = i === 0 || !/[a-z]/.test(s[i - 1]);
+    if (edge) for (const [k, re] of KW) { const m = re.exec(rest); if (m && m.index === 0) { if (k === 'same3' || k === 'same4') t.push({ kw: 'same', fixed: +k[4] }); else t.push({ kw: k }); i += m[0].length; continue scan; } }
+    let m = /^\d+/.exec(rest); if (m) { t.push({ n: Number(m[0]) }); i += m[0].length; continue; }
+    m = /^[a-z]+/.exec(rest); if (m) { t.push({ w: m[0] }); i += m[0].length; continue; }
+    if (/[\n;.,:!?]/.test(s[i])) t.push({ d: 1 }); else if (s[i] === '+') t.push({ plus: 1 }); i++;
+  }
+  // rankos dydis
+  const kwIn = (a, b) => t.slice(Math.max(a, 0), b).some(x => x.kw), firstKw = t.findIndex(x => x.kw); let best = null;
+  t.forEach((x, i) => {
+    if (x.n === undefined || !t[i + 1] || !/^kort/.test(t[i + 1].w || '')) return; const p = t[i - 1] || {}; if (p.n !== undefined || p.plus) return;
+    let a = i, b = i; while (a > 0 && !t[a - 1].d) a--; while (b < t.length && !t[b].d) b++;
+    let sc = 0; if (/^(su|turi|gaun|dalin|dalij|isdal|istrau|trauk|rankoj)/.test(p.w || '')) sc = 4; else if (p.w === 'is' && !(t[i - 2] && t[i - 2].kw)) sc = 3; else if (!kwIn(a, b)) sc = 2; else if (i < firstKw && t.slice(firstKw).some(y => y.n !== undefined)) sc = 1; else if (i < firstKw && BEFORE.has(t[firstKw].kw) && t.slice(i + 1, firstKw).some(y => y.n !== undefined)) sc = 1;
+    if (sc && (!best || sc > best.sc)) best = { sc, i };
+  });
+  if (best) { q.n = t[best.i].n; t.splice(best.i, 2, { d: 1 }); }
+  // skaičiai prie kiekvienos kombinacijos
+  const add = x => { if (!q.targets.some(y => SK.targetLabel(y) === SK.targetLabel(x) && y.kind === x.kind)) q.targets.push(x); };
+  t.forEach((x, i) => {
+    if (!x.kw) return; const spec = SK.RANKS[x.kw] || SK.SUITS[x.kw];
+    if (x.fixed) { add({ kind: 'same', k: x.fixed }); return; }
+    const fwd = () => { const o = []; let j = i + 1; for (; j < t.length && !t[j].d && !t[j].kw; j++) if (t[j].n !== undefined && !t[j].used) o.push(t[j]); if (t[j] && t[j].kw && !t[j].fixed && BEFORE.has(t[j].kw) && o.length > 1) o.pop(); return o; };
+    const back = () => { const o = []; for (let j = i - 1; j >= 0 && !t[j].d && !t[j].kw; j--) if (t[j].n !== undefined && !t[j].used) o.unshift(t[j]); return o; };
+    let l = BEFORE.has(x.kw) ? back() : fwd(); if (!l.length) l = BEFORE.has(x.kw) ? fwd() : back(); l.forEach(y => y.used = 1);
+    const ns = l.map(y => y.n);
+    if (x.kw === 'full') {
+      const pr = []; for (let j = i + 1; j < t.length && !t[j].d && !t[j].kw; j++) if (t[j].plus && t[j - 1].n !== undefined && t[j + 1] && t[j + 1].n !== undefined) pr.push([t[j - 1].n, t[j + 1].n]);
+      if (!pr.length) pr.push(ns.length > 1 ? ns.slice(0, 2) : [3, 2]);
+      if (!pr.length || (ns.length === 1)) warn.push('Full house reikia dviejų skaičių, pvz. 4+3. Ėmiau 3+2.');
+      pr.forEach(([a, b]) => { if (a < 1 || b < 1) fail('Full house grupės turi būti bent po 1 kortą.'); add({ kind: 'full', a: Math.max(a, b), b: Math.min(a, b) }); });
+    } else if (spec) (ns.length ? ns : [1]).forEach(k => add({ kind: 'spec', what: x.kw, k }));
+    else (ns.length ? ns : [{ pairs: 1, same: 2 }[x.kw] || 5]).forEach(k => k > 0 ? add({ kind: x.kw, k }) : fail('Kombinacijos dydis turi būti bent 1.'));
+  });
+  const left = t.filter(x => x.n !== undefined && !x.used).map(x => x.n); if (left.length) warn.push(`Šių skaičių nepanaudojau: ${left.join(', ')}. Patikrink, ar gerai supratau.`);
+  if (!q.targets.length) { q.targets = [{ kind: 'pairs', k: 1 }, { kind: 'pairs', k: 2 }, { kind: 'same', k: 3 }, { kind: 'straight', k: 5 }, { kind: 'flush', k: 5 }, { kind: 'full', a: 3, b: 2 }, { kind: 'same', k: 4 }, { kind: 'sf', k: 5 }]; warn.push('Kombinacijų nenurodei, todėl suskaičiavau įprastas pokerio kombinacijas.'); }
+  if (!q.n) { q.n = 5; warn.push('Kortų skaičiaus rankoje nenurodei – ėmiau 5. Gali parašyti, pvz., „su 15 kortų“.'); }
+  if (q.targets.length > 60) fail('Vienu metu skaičiuoju iki 60 kombinacijų.');
+  if (q.n > 60) fail('Rankoje gali būti iki 60 kortų.');
+  return { q, warn };
+};
+
+const cmpOf = s => /(ne daugiau|daugiausia|nedaugiau|<=|≤)/.test(s) ? ['le', 0] : /(ne maziau|nemaziau|bent|maziausiai|>=|≥)/.test(s) ? ['ge', 0] : /(daugiau|didesn|virs|>)/.test(s) ? ['ge', 1] : /(maziau|mazesn|<)/.test(s) ? ['le', -1] : /(tiksliai|lygi|lygiai|=)/.test(s) ? ['eq', 0] : null;
+const NONE = /\bn[ei]i? (?:vien|karto)[a-z]*/g;
+const parseDice = s => {
+  s = digits(s.replace(NONE, ' tiksliai 0 ')); let n = 1, sides = 6, m;
+  if ((m = /(\d+)\s*d\s*(\d+)/.exec(s))) { n = +m[1]; sides = +m[2]; s = s.replace(m[0], ' '); } else if ((m = /(\d+)\s*(?:[a-z]+\s+)?kauliuk[a-z]*/.exec(s))) { n = +m[1]; s = s.replace(m[0], ' '); }
+  if ((m = /(?:po\s+)?(\d+)\s*(?:sien|pus)[a-z]*/.exec(s))) { sides = +m[1]; s = s.replace(m[0], ' '); }
+  const c = cmpOf(s), q = { n, s: sides };
+  if (/sum/.test(s)) { m = /\d+/.exec(s.replace(/^[^]*?sum/, '')) || /\d+/.exec(s); if (!m) return { ...q, mode: 'dist' }; const [k, d] = c || ['eq', 0]; return { ...q, mode: 'sum', cmp: k, k: +m[0] + d }; }
+  if ((m = /(\d+)?\s*vienod/.exec(s))) { const [k] = c || ['ge']; const v = m[1] ? +m[1] : /visi/.test(s) ? n : 2; if (v < 2) fail('Vienodų turi būti bent 2.'); return { ...q, mode: 'same', cmp: k === 'eq' ? 'eq' : 'ge', k: v }; }
+  const F = [['vienet', 1], ['dvejet', 2], ['trejet', 3], ['ketvert', 4], ['penket', 5], ['seset', 6], ['septynet', 7], ['astuonet', 8], ['devynet', 9]], f = F.find(x => s.includes(x[0]));
+  if (f) { m = /(\d+)\s*[a-z]*et/.exec(s) || /\d+/.exec(s); const [k, d] = c || ['ge', 0]; return { ...q, mode: 'face', face: f[1], cmp: k, k: (m ? +(m[1] || m[0]) : 1) + d }; }
+  if (/\d/.test(s)) fail('Nesupratau, ko ieškoti metant kauliukus. Pvz.: „3 kauliukai, suma bent 15“, „5 kauliukai, bent 2 šešetai“, „4 kauliukai, 3 vienodi“.');
+  return { ...q, mode: 'dist' };
+};
+const parseTrials = s => {
+  s = digits(s.replace(NONE, ' tiksliai 0 ')); let m, p, what = 'sėkm.', n;
+  if (/monet/.test(s)) { p = rat(1n, 2n); what = 'herbai'; } 
+  if ((m = new RegExp(`(?:tikimyb|sans|sekm)[a-z]*\\s*(?:yra|=|:|po)?\\s*(\\d+)\\s*/\\s*(\\d+)`).exec(s))) p = rat(BigInt(m[1]), BigInt(m[2]));
+  else if ((m = /(\d+(?:[.,]\d+)?)\s*(?:%|proc[a-z]*)/.exec(s))) p = R.div(num(m[1]), rat(100n)); else if ((m = /(?:tikimyb|sans)[a-z]*\s*(?:yra|=|:)?\s*(\d+(?:[.,]\d+)?)/.exec(s))) p = num(m[1]);
+  if (m) s = s.replace(m[0], ' ; '); if (!p) return null;
+  m = /(\d+)\s*(?:bandym|kart|monet|metim|suvi|zaidim)[a-z]*/.exec(s); if (!m) fail('Kiek bandymų? Pvz.: „20 bandymų, tikimybė 30 %, bent 8 sėkmės“.'); n = +m[1]; s = s.replace(m[0], ' ; ');
+  const [c, d] = cmpOf(s) || ['ge', 0]; m = /\d+/.exec(s); const k = m ? +m[0] : 1;
+  return { n, p, cmp: c, k: k + d, what };
+};
+
+// ---------- deriniai, gretiniai (variacijos), kėliniai ----------
+const CN = { C: 'Deriniai (tvarka nesvarbi)', A: 'Gretiniai, arba variacijos (tvarka svarbi)', P: 'Kėliniai (visų elementų perstatymai)' };
+const listCombos = (type, rep, items, k, lim) => {
+  const out = [], cur = [], used = new Set(), n = items.length;
+  const go = from => { if (out.length >= lim) return; if (cur.length === k) { out.push(cur.map(i => items[i]).join(' ')); return; } for (let i = type === 'C' ? from : 0; i < n; i++) { if (type !== 'C' && !rep && used.has(i)) continue; cur.push(i); used.add(i); go(type === 'C' ? (rep ? i : i + 1) : 0); cur.pop(); if (!rep) used.delete(i); } };
+  go(0); return out;
+};
+const comboResult = (type, n, k, rep, items) => {
+  if (n > 1e6 || k > 20000) fail('Per dideli skaičiai: elementų iki 1 000 000, renkama iki 20 000.');
+  let v, f, sub;
+  if (type === 'P') { k = n; if (rep) { type = 'A'; } }
+  if (type === 'P') { v = SK.factBig(BigInt(n)); f = `P(${n}) = ${n}!`; }
+  else if (type === 'C') { const m = rep ? n + k - 1 : n; if (Math.min(k, m - k) > 20000) fail('Per dideli skaičiai.'); v = binom(m, k); f = rep ? `C(${n} + ${k} − 1; ${k}) = C(${m}; ${k})` : `C(${n}; ${k}) = ${n}! / (${k}! · ${n - k > -1 ? n - k : `(${n}−${k})`}!)`; }
+  else if (rep) { v = C.pow(I(n), I(k)).a.n; f = `${n}^${k}`; } else { v = k > n ? 0n : prodRange(n - k + 1, n); f = k > n ? 'renkama daugiau, nei yra' : `A(${n}; ${k}) = ${n}! / ${n - k}!`; }
+  const steps = [{ h: CN[type] + (rep ? ', su pasikartojimais' : ''), l: [f] }];
+  if (type !== 'P' && !rep && k <= n && k > 0 && k <= 12) { const top = Array.from({ length: k }, (_, i) => n - i).join(' · '); steps[0].l.push(type === 'C' ? `= (${top}) / (${Array.from({ length: k }, (_, i) => k - i).join(' · ')})` : `= ${top}`); }
+  if (type === 'P' && n <= 12 && n > 1) steps[0].l.push('= ' + Array.from({ length: n }, (_, i) => n - i).join(' · '));
+  steps[0].l.push('= ' + short(fmtInt(v), 400));
+  const names = items || (n <= 60 ? Array.from({ length: n }, (_, i) => String(i + 1)) : null), LIM = 1000;
+  const list = names && v > 0n && k > 0 && v * BigInt(k) <= 2000000n && k <= 60 ? listCombos(type === 'P' ? 'A' : type, rep, names, k, LIM) : null;
+  return { type: 'Variantai', title: type === 'P' ? `${n} elementų` : `iš ${n} po ${k}`, answer: fmtInt(v), sub: CN[type] + (rep ? ', su pasikartojimais' : ', be pasikartojimų'), steps, notes: [], extra: SK.digitsOf(v) > 15 ? [`Skaitmenų: ${SK.digitsOf(v)}`, `≈ ${SK.fmtSig(rat(v), 10)}`] : [], list: list && { total: fmtInt(v), items: list, cut: v > BigInt(LIM) } };
+};
+const parseCombo = (s, orig) => {
+  const type = /derin|kombinacij|\bporu\b|komand/.test(s) ? 'C' : /gretin|variacij|variscij/.test(s) ? 'A' : /kelin|perstat|permutac/.test(s) ? 'P' : null; if (!type) return null;
+  const rep = /pasikartoj|kartojim|kartotin/.test(s) && !/be (?:pasi)?karto/.test(s); let m, items = null;
+  if (type === 'P' && (m = /(?:zodz[a-z]*|raidz[a-z]*)\s+[„"“']?([\p{L}\d]+)/u.exec(s))) {
+    const w = [...orig.slice(m.index + m[0].length - m[1].length, m.index + m[0].length)], c = {}; w.forEach(x => { x = x.toUpperCase(); c[x] = (c[x] || 0) + 1; });
+    const den = Object.values(c).reduce((a, b) => a * fact(b), 1n), v = fact(w.length) / den, dup = Object.values(c).filter(x => x > 1);
+    return { type: 'Variantai', title: `Žodis ${w.join('').toUpperCase()}`, answer: fmtInt(v), sub: 'Skirtingų raidžių perstatymų', notes: [], steps: [{ h: 'Kėliniai su vienodomis raidėmis', l: [`${w.length} raidės: ${Object.entries(c).map(([a, b]) => `${a}×${b}`).join(', ')}`, `${w.length}!${dup.length ? ` / (${dup.map(x => x + '!').join(' · ')})` : ''} = ${fmtInt(v)}`] }] };
+  }
+  if ((m = /(?:\bis|:)\s+([\p{L}\d]+(?:\s*,\s*[\p{L}\d]+)+)/u.exec(s))) { const st = m.index + m[0].length - m[1].length; items = orig.slice(st, st + m[1].length).split(/\s*,\s*/); s = s.replace(m[0], ` is ${items.length} `); }
+  s = digits(s); let n, k;
+  if ((m = /(\d+)\s*(?:[a-z]+\s+){0,3}is\s+(\d+)/.exec(s))) { k = +m[1]; n = +m[2]; }
+  if ((m = /is\s+(\d+)[^\d]*?\bpo\s+(\d+)/.exec(s))) { n = +m[1]; k = +m[2]; } else if ((m = /\bpo\s+(\d+)[^\d]*?is\s+(\d+)/.exec(s))) { k = +m[1]; n = +m[2]; }
+  if (n === undefined && (m = /(\d+)[^\d]+?(\d+)/.exec(s))) { n = Math.max(+m[1], +m[2]); k = Math.min(+m[1], +m[2]); }
+  if (n === undefined && (m = /\d+/.exec(s))) { n = +m[0]; if (/\bporu\b/.test(s)) k = 2; }
+  if (n === undefined) fail('Trūksta skaičių. Pvz.: „deriniai iš 10 po 3“ arba „kėliniai 8“.');
+  if (type !== 'P' && k === undefined) fail('Po kiek rinkti? Pvz.: „variacijos iš 10 po 3“.');
+  return comboResult(type, n, k, rep, items);
+};
+
+// ---------- procentai ----------
+const money = r => fmtR(SK.roundSig(r, 40)).includes('/') ? '≈ ' + SK.fmtSig(r, 12) : fmtR(r);
+const parsePercent = s => {
+  const P = '\\s*(?:%|proc[a-z]*)'; let m; const r = (answer, l, sub = '') => ({ type: 'Procentai', title: '', answer, sub, notes: [], steps: [{ h: 'Skaičiavimas', l }] }), H = rat(100n);
+  if (/palukan/.test(s) && (m = new RegExp(`${NUM}[^\\d%]*?${NUM}${P}[^\\d]*?(\\d+)\\s*(?:m\\b|met)`).exec(s))) {
+    const a = num(m[1]), p = num(m[2]), y = Number(m[3]); if (y > 1000) fail('Metų gali būti iki 1000.'); const g = R.add(rat(1n), R.div(p, H)), v = R.mul(a, { n: g.n ** BigInt(y), d: g.d ** BigInt(y) }), c = SK.C && FNround(v);
+    return r(c, [`Sudėtinės palūkanos, skaičiuojamos kartą per metus`, `${fmtR(a)} · (1 + ${fmtR(p)}/100)^${y} ≈ ${c}`, `Uždirbta palūkanų: ${FNround(R.sub(v, a))}`], `Suma po ${y} m.`);
+  }
+  if ((m = new RegExp(`${NUM}\\s*(?:yra|sudaro)\\s*kiek${P}\\s*(?:nuo|is)\\s*${NUM}`).exec(s)) || (m = new RegExp(`kiek${P}\\s*(?:yra|sudaro)?\\s*${NUM}\\s*(?:yra|sudaro)?\\s*(?:nuo|is)\\s*${NUM}`).exec(s))) { const a = num(m[1]), b = num(m[2]), v = R.mul(R.div(a, b), H); return r(money(v) + NB + '%', [`${fmtR(a)} / ${fmtR(b)} · 100 % = ${money(v)} %`]); }
+  if (/pakit|pokyt|skirtum|padidej|sumazej|pasikeit|isaug|nukrit/.test(s) && (m = new RegExp(`nuo\\s*${NUM}[^\\d-]*?iki\\s*${NUM}`).exec(s))) { const a = num(m[1]), b = num(m[2]), v = R.mul(R.div(R.sub(b, a), R.abs(a)), H); return r((v.n > 0n ? '+' : '') + money(v) + NB + '%', [`(${fmtR(b)} − ${fmtR(a)}) / ${fmtR(R.abs(a))} · 100 % = ${money(v)} %`], v.n > 0n ? 'Padidėjo' : v.n < 0n ? 'Sumažėjo' : 'Nepakito'); }
+  if ((m = new RegExp(`${NUM}${P}\\s*(?:nuo|is)\\s*${NUM}`).exec(s))) { const p = num(m[1]), a = num(m[2]), v = R.div(R.mul(a, p), H); return r(fmtR(v), [`${fmtR(a)} · ${fmtR(p)} / 100 = ${fmtR(v)}`]); }
+  const up = /padidin|pakel|prided|pridek|\bplius\b|pabrang|\bpvm\b/.test(s), dn = /sumazin|nuolaid|atim|atpig|\bminus\b/.test(s);
+  if ((up || dn) && (m = new RegExp(`${NUM}${P}`).exec(s))) { const p = num(m[1]), x = new RegExp(NUM).exec(s.replace(m[0], ' ')); if (x) { const a = num(x[1]), d = R.div(R.mul(a, p), H), v = up ? R.add(a, d) : R.sub(a, d); return r(fmtR(v), [`${fmtR(p)} % nuo ${fmtR(a)} = ${fmtR(d)}`, `${fmtR(a)} ${up ? '+' : '−'} ${fmtR(d)} = ${fmtR(v)}`]); } }
+  return null;
+};
+const FNround = r => { const n = r.n * 100n, q = (2n * n + r.d) / (2n * r.d), s = q.toString().padStart(3, '0'); return fmtInt(BigInt(s.slice(0, -2))) + ',' + s.slice(-2); };
+
+// ---------- lygtys ----------
+const eqResult = parts => {
+  const es = parts.map(p => { const n = SK.parse(p); if (n.t !== 'eq') fail('Kiekvienoje lygtyje turi būti ženklas „=“.'); return n; });
+  const polys = es.map(e => SK.toPoly({ t: 'b', o: '-', a: e.a, b: e.b })), vars = [...new Set(polys.flatMap(p => [...p.keys()].flatMap(k => [...k])))].sort();
+  const steps = [], res = { type: 'Lygtys', title: es.map(SK.str).join('; '), notes: [], steps: [{ h: 'Sprendimas', l: steps }] };
+  if (es.length === 1 && vars.length <= 1) {
+    const v = vars[0], P = polys[0];
+    if (!v) { const ok = !P.size; if (!SK.hasVar(es[0])) return { ...res, answer: ok ? 'Lygybė teisinga' : 'Lygybė neteisinga', sub: '' }; steps.push('Nežinomasis susiprastina.'); return { ...res, answer: ok ? 'Tinka bet kuris skaičius' : 'Sprendinių nėra', sub: '' }; }
+    const deg = Math.max(...[...P.keys()].map(k => k.length)), c = Array.from({ length: deg + 1 }, (_, k) => P.get(v.repeat(k)) || I(0));
+    steps.push(`Viską perkėlus į vieną pusę: ${SK.polyText(c, v)} = 0`);
+    const roots = SK.solvePoly(c, v, steps), line = (r, i) => `${v}${roots.length > 1 ? '₀₁₂₃₄₅₆₇₈₉'[(i + 1) % 10] && String(i + 1).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : ''} ${r.form ? `= ${r.form} ≈ ${SK.fmt({ ...r.v, a: SK.roundSig(r.v.a, 15), b: SK.roundSig(r.v.b, 15) })}` : `${r.v.x ? '≈' : '='} ${r.v.x ? fmt({ ...r.v, a: SK.roundSig(r.v.a, 15), b: SK.roundSig(r.v.b, 15) }) : fmt(r.v)}`}${r.m > 1 ? ` (kartotinė, ${r.m} k.)` : ''}`;
+    const L = roots.map(line); steps.push(...L); return { ...res, answer: L.join('\n'), sub: roots.some(r => !SK.isReal(r.v)) ? 'Dalis sprendinių menamieji (i = √−1).' : '' , check: roots.map(r => ({ v: r.v, x: r.v.x })) };
+  }
+  if (polys.some(p => [...p.keys()].some(k => k.length > 1))) fail('Kelių nežinomųjų sistemas sprendžiu tik tiesines (be x², xy ir pan.).');
+  let M = polys.map(p => [...vars.map(v => p.get(v) || I(0)), C.neg(p.get('') || I(0))]), r = 0; const piv = [];
+  vars.forEach((v, j) => { const k = M.findIndex((row, i) => i >= r && !SK.isZero(row[j])); if (k < 0) return; [M[r], M[k]] = [M[k], M[r]]; M[r] = M[r].map(z => z); const d = M[r][j]; M[r] = M[r].map(z => C.div(z, d)); M = M.map((row, i) => { if (i === r || SK.isZero(row[j])) return row; const f = row[j]; return row.map((z, c) => C.sub(z, C.mul(f, M[r][c]))); }); piv.push(j); r++;
+    steps.push(`Išreiškus ${v}: ` + M.filter(row => row.some(z => !SK.isZero(z))).map(row => rowText(row, vars)).join(';  ')); });
+  if (M.some(row => row.slice(0, -1).every(SK.isZero) && !SK.isZero(row[row.length - 1]))) return { ...res, answer: 'Sprendinių nėra', sub: 'Lygtys prieštarauja viena kitai.' };
+  if (piv.length < vars.length) return { ...res, answer: 'Be galo daug sprendinių', sub: M.slice(0, r).map(row => rowText(row, vars)).join('; ') };
+  return { ...res, answer: vars.map((v, i) => `${v} ${M[i][vars.length].x ? '≈' : '='} ${fmt(M[i][vars.length])}`).join('\n'), sub: 'Vienintelis sprendinys' };
+};
+const rowText = (row, vars) => { let s = ''; row.slice(0, -1).forEach((z, i) => { if (SK.isZero(z)) return; const neg = SK.isReal(z) && z.a.n < 0n; let t = short(fmt(neg ? C.neg(z) : z)); if (t === '1') t = ''; else if (/[/ ]/.test(t)) t = `(${t})`; s += (s ? (neg ? ' − ' : ' + ') : neg ? '−' : '') + t + vars[i]; }); return `${s || '0'} = ${short(fmt(row[row.length - 1]))}`; };
+
+// ---------- reiškiniai ----------
+const exprResult = src => {
+  const n = SK.parse(src), log = [];
+  try {
+    const v = SK.evalNode(n, log); let extra = SK.valueLines(v);
+    if (n.t === 'f' && n.v === 'sqrt' && v.x && n.args[0].t === 'n' && n.args[0].v.a.d === 1n && SK.isReal(n.args[0].v)) { const [k, m] = SK.surd(SK.babs(n.args[0].v.a.n)); if (k > 1n) extra.unshift(`Suprastinta: ${fmtInt(k)}√${fmtInt(m)}${n.args[0].v.a.n < 0n ? '·i' : ''}`); }
+    return { type: 'Skaičiavimas', title: SK.str(n), answer: (v.x ? '≈ ' : '') + fmt(v), sub: v.x ? 'Apytikslė reikšmė, 30 reikšminių skaitmenų tikslumu' : SK.isReal(v) ? '' : 'Kompleksinis skaičius', extra, notes: [], steps: [{ h: 'Veiksmai iš eilės', l: log.length ? log : ['Veiksmų nėra – tai tiesiog skaičius.'] }] };
+  } catch (e) {
+    if (!(e instanceof SK.TooBig)) throw e;
+    return { type: 'Skaičiavimas', title: SK.str(n), answer: e.text(), sub: 'Per didelis visiems skaitmenims parodyti (riba 100 000), todėl tik įvertis', extra: e.small ? [] : [`Skaitmenų: ${fmtInt(e.exp + 1n)}`], notes: [], steps: [{ h: 'Kaip įvertinta', l: ['Suskaičiuotas dešimtainis logaritmas: jo sveikoji dalis duoda skaitmenų kiekį, o trupmeninė – pirmuosius skaitmenis.'] }] };
+  }
+};
+const parsePrime = s => {
+  let m = /(?:pirmin|skaidy|isskaid|daugikli|dalikli)[^\d]*(\d[\d ]*)/.exec(s) || /(\d[\d ]*)\s*(?:yra |ar )*pirmin/.exec(s); if (!m) return null;
+  const n = BigInt(m[1].replace(/ /g, '')); if (n < 2n) fail('Pirminiai dauginamieji apibrėžti skaičiams nuo 2.');
+  const f = SK.factorize(n), t = f.map(([p, e]) => fmtInt(p) + (e > 1 ? SK.sup(e) : '')).join(' · '), prime = f.length === 1 && f[0][1] === 1, dv = f.reduce((a, [, e]) => a * (e + 1), 1);
+  return { type: 'Pirminiai', title: fmtInt(n), answer: prime ? `${fmtInt(n)} yra pirminis` : `${fmtInt(n)} = ${t}`, sub: prime ? 'Dalijasi tik iš 1 ir savęs' : 'Nėra pirminis', notes: [], steps: [{ h: 'Skaidymas pirminiais', l: [`${fmtInt(n)} = ${t}`, `Daliklių skaičius: ${f.map(([, e]) => `(${e}+1)`).join('·')} = ${fmtInt(dv)}`] }] };
+};
+const wordsToMath = s => s.replace(/^\s*(?:labas[,.!]?\s*)?(?:prasau\s*)?(?:kiek (?:yra|bus|gausis)|suskaiciuok|paskaiciuok|apskaiciuok|suskaiciuot|kam lygu|kiek)\s+/, '').replace(/\bsaknis is\b/g, 'sqrt ').replace(/\bplius\b/g, '+').replace(/\bminus\b/g, '-').replace(/\b(?:padauginti is|padauginta is|kart|kartus)\b/g, '*').replace(/\b(?:padalinti is|padalinta is|padalyti is|dalinti is)\b/g, '/').replace(/\bkvadratu\b/g, '^2').replace(/\bkubu\b/g, '^3').replace(/\bpakelti\b|\blaipsniu\b/g, ' ').replace(/\bfaktorialas\b/g, '!').replace(/[?]\s*$/, '').replace(/=\s*$/, '');
+
+const solve = text => {
+  const orig = text.replace(/[\u00a0\u202f\t]/g, ' ').trim(); if (!orig) fail('Parašyk užduotį.'); if (orig.length > 20000) fail('Užduotis per ilga (riba 20 000 ženklų).');
+  const s0 = strip(orig), words = /[a-z]{3,}/.test(s0.replace(/sqrt|cbrt|root|abs|exp|log|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|floor|ceil|round|fact|conj|arg|dbd|gcd|mbk|lcm|max|min|fib|arc|mod|saknis/g, ' '));
+  let [s, trials] = words ? takeTrials(joinThousands(s0)) : [s0, 0]; const out = r => ({ warn: [], extra: [], ...r, trials: r.sim ? trials : 0, input: orig });
+  if (words) {
+    if (/\bpalukan/.test(s)) { const r = parsePercent(s); if (r) return out(r); }
+    const dice = /kauliuk/.test(s) || /\b\d+\s*d\s*\d+\b/.test(s), combo = /derin|gretin|variacij|variscij|kelin|perstat|permutac/.test(s) || (/kombinacij|\bporu\b/.test(s) && !/poker/.test(s));
+    const cardWord = KW.slice(4).some(([, re]) => new RegExp('(?<![a-z])(?:' + re.source + ')').test(s));
+    if (dice) { const q = parseDice(s); return out(SK.diceResult(q)); }
+    if (STRONG.test(s) || (CARDY.test(s) && !combo) || (cardWord && !combo && !/zmon|=/.test(s))) { const { q, warn } = parseCards(s); return out({ ...SK.cardsResult(q), warn }); }
+    const p0 = parsePrime(s); if (p0) return out(p0);
+    if (combo) { const s1 = trials ? s : joinThousands(s0); const r = parseCombo(trials ? s : s0.length === s1.length ? s0 : s1, s0.length === s1.length && !trials ? orig : s1); if (r) return out(r); }
+    if (/monet|bandym|sekm|tikimyb|metim/.test(s)) { const q = parseTrials(s); if (q) return out(SK.trialsResult(q)); }
+    let m = /(\d+)\s*(?:[a-z]+\s+)?is\s+(\d+)(?:[^\d]*(\d+)\s*(?:[a-z]+\s+)?is\s+(\d+))?/.exec(s);
+    if (m && /loter|loto|jackpot|biliet/.test(s)) return out(SK.lottoResult({ k: +m[1], n: +m[2], k2: +(m[3] || 0), n2: +(m[4] || 0) }));
+    const r = parsePercent(s); if (r) return out(r);
+  }
+  let m = /^\s*(\d+)\s*is\s*(\d+)(?:\s*(?:\+|ir)\s*(\d+)\s*is\s*(\d+))?\s*$/.exec(s0); if (m) return out(SK.lottoResult({ k: +m[1], n: +m[2], k2: +(m[3] || 0), n2: +(m[4] || 0) }));
+  { const r = /%/.test(s0) && /\b(nuo|is|kiek)\b/.test(s0) ? parsePercent(joinThousands(s0)) : null; if (r) return out(r); }
+  const body = wordsToMath(s0).replace(/^\s*(?:is?spr?[a-z]*|spr[a-z]*|rask)\s*(?:lygt[a-z]*|sistem[a-z]*)?\s*:?/, '');
+  if (/=/.test(body)) { const parts = body.split(/\n|;|,\s+|\s+ir\s+/).map(x => x.trim()).filter(Boolean); if (parts.length > 12) fail('Sprendžiu iki 12 lygčių vienu metu.'); return out(eqResult(parts)); }
+  if (words && /[a-z]{3,}.*\s[a-z]{3,}/.test(body)) fail('Šios užduoties nesupratau. Nespėlioju, kad nesuklaidinčiau. Pabandyk trumpiau, pagal vieną iš pavyzdžių.');
+  return out(exprResult(body));
+};
+Object.assign(SK, { solve, parseCards, comboResult });
+}
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k.filter(x => x !== null && x !== undefined && x !== false)); return e; };
+const EX = [
+  ['Kortos', ['su 15 kortų, 3 4 5 6 7 poros, straight 6 7 8 9 10, flush 6 7 8 9 10, full house 4+3, straight flush 6 7 8 9', '7 kortos iš 36 kortų kaladės, 2 džokeriai, straight 5, flush 5', '5 kortos, bent 2 tūzai']],
+  ['Skaičiai', ['1000!', '√-4 + (2+3i)^2', '1/7 + 0,1']],
+  ['Variantai', ['variacijos iš 5 po 3', 'deriniai iš A, B, C, D po 2']],
+  ['Kauliukai, loterija, monetos', ['5 kauliukai, bent 2 šešetai', 'loterija 6 iš 48', '10 monetų, bent 7 herbai']],
+  ['Lygtys ir procentai', ['x^2 - 4x + 13 = 0', 'x + y = 10; x - y = 2', '200 + 15%']],
+];
+const SRC = $('engine').textContent, GLUE = `;onmessage=e=>{const m=e.data;try{if(m.solve!==undefined)postMessage({r:SK.solve(m.solve)});else{const s=SK.makeSim(m.sim,m.seed);let d=0;while(d<m.n){const k=Math.min(100000,m.n-d);s.run(k);d+=k;postMessage({d:k})}postMessage({c:s.counts()})}}catch(x){postMessage({err:x instanceof SK.SkError?x.message:x instanceof RangeError?'Skaičiai per dideli šiam įrenginiui.':'Vidinė klaida: '+x.message})}}`;
+let url = null; const worker = () => { try { url = url || URL.createObjectURL(new Blob([SRC + GLUE], { type: 'text/javascript' })); return new Worker(url); } catch { return null; } };
+const errText = x => x instanceof SK.SkError ? x.message : x instanceof RangeError ? 'Skaičiai per dideli šiam įrenginiui.' : 'Vidinė klaida: ' + x.message;
+const ask = msg => { // vienas fono skaičiavimas; jei fono gijų nėra – čia pat
+  let w = worker(), stop; const p = new Promise((ok, no) => {
+    const local = () => { try { ok(SK.solve(msg.solve)); } catch (x) { no(new Error(errText(x))); } };
+    if (!w) return setTimeout(local, 20);
+    w.onmessage = e => { w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.r); }; w.onerror = e => { e.preventDefault(); w.terminate(); local(); }; w.postMessage(msg); stop = () => { w.terminate(); no(new Error('Sustabdyta.')); };
+  }); return { p, stop: () => stop && stop() };
+};
+let job = null, tests = null, last = null;
+const busy = t => { $('busy').textContent = t || ''; $('stop').hidden = !t; $('run').disabled = !!t; };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+
+const compute = async (text, keep) => {
+  if (job) job.stop(); if (tests) tests(); $('task').value = text; const my = job = ask({ solve: text }), t = setTimeout(() => job === my && busy('Skaičiuoju…'), 150);
+  try { const r = await my.p; if (job !== my) return; last = r; show(r); if (!keep) remember(r); }
+  catch (e) { if (job === my) $('out').replaceChildren(el('p', { className: 'err', textContent: e.message })); }
+  finally { clearTimeout(t); if (job === my) { job = null; busy(''); } }
+};
+const cut = s => s.length > 1200 ? s.slice(0, 300) + ' … ' + s.slice(-60) : s;
+const copyBtn = (label, f) => el('button', { type: 'button', textContent: label, onclick: async e => { const b = e.currentTarget, t = f(); let ok = true; try { await navigator.clipboard.writeText(t); } catch { const a = el('textarea', { value: t }); document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } b.textContent = ok ? 'Nukopijuota' : 'Nepavyko'; setTimeout(() => b.textContent = label, 1500); } });
+const shortText = r => [r.input, r.answer, r.sub, ...r.extra, ...(r.table ? r.table.rows.map(x => x.map((c, i) => i ? `${r.table.head[i]}: ${c}` : c).join(' | ')) : [])].filter(Boolean).join('\n');
+const fullText = r => shortText(r) + '\n\n' + r.steps.map(s => [s.h, ...s.l, ...(s.rows || []).map(x => x.filter(Boolean).join('  |  ')), s.end].filter(Boolean).join('\n')).join('\n\n') + (r.notes.length ? '\n\n' + r.notes.join('\n') : '') + (r.tested ? '\n\n' + r.tested : '');
+const table = (head, rows, bars, cls) => el('div', { className: 'scroll' + (rows.length > 25 ? ' tall' : '') }, el('table', {}, head && el('thead', {}, el('tr', {}, ...head.map(h => el('th', { textContent: h })))), el('tbody', {}, ...rows.map((r, i) => el('tr', {}, ...r.map((c, j) => { const td = el('td', { textContent: c }); if (bars && !j && bars[i] >= .5) { const b = el('span', { className: 'bar' }); b.style.width = Math.min(100, bars[i]) + '%'; td.append(b); } if (cls && cls[i] && j === r.length - 1) td.className = cls[i]; return td; }))))));
+
+const show = r => {
+  const box = el('div', { className: 'res' }), long = r.answer.length > 1200, a = el('p', { className: 'a' + (r.answer.length > 160 ? ' long' : r.answer.length > 45 ? ' mid' : ''), textContent: cut(r.answer) });
+  const ans = el('div', { className: 'ans' }, el('p', { className: 'q', textContent: [r.type, r.title].filter(Boolean).join(': ') }), a, long && el('button', { type: 'button', className: 'link', textContent: 'Rodyti visus skaitmenis', onclick: e => { const all = a.textContent !== r.answer; a.textContent = all ? r.answer : cut(r.answer); e.currentTarget.textContent = all ? 'Sutrumpinti' : 'Rodyti visus skaitmenis'; } }), r.sub && el('p', { className: 's', textContent: r.sub }), ...r.extra.map(x => el('p', { className: 'e', textContent: cut(x) })), ...r.warn.map(x => el('p', { className: 'warn', textContent: x })));
+  box.append(ans);
+  if (r.table) { let max = Math.max(...r.table.bars, 1e-9); box.append(el('div', {}, table(r.table.head, r.table.rows, r.table.bars.map(b => r.type === 'Kortos' ? b : b / max * 100)), r.notes.length ? el('ul', { className: 'notes' }, ...r.notes.map(n => el('li', { textContent: n }))) : null)); }
+  if (r.form) box.append(cardForm(r.form));
+  if (r.sim) box.append(testBox(r));
+  if (r.list) box.append(el('details', {}, el('summary', { textContent: `Visi variantai (${r.list.total})` }), el('div', {}, r.list.cut && el('p', { className: 'muted', textContent: `Rodomas pirmas ${r.list.items.length}.` }), copyBtn('Kopijuoti sąrašą', () => r.list.items.join('\n')), el('div', { className: 'list' }, ...r.list.items.map(x => el('span', { textContent: x }))))));
+  const st = el('details', {}, el('summary', { textContent: 'Visi skaičiavimai' })); // piešiama tik atidarius
+  st.addEventListener('toggle', () => { if (!st.open || st.children.length > 1) return; st.append(el('div', {}, ...r.steps.map(s => el('div', { className: 'step' }, el('h3', { textContent: s.h }), ...s.l.map(x => el('p', { textContent: cut(x) })), s.rows && s.rows.length ? table(null, s.rows.slice(0, 400)) : null, s.rows && s.rows.length > 400 ? el('p', { className: 'muted', textContent: `Rodoma 400 eilučių iš ${s.rows.length}. Visos yra kopijuojant.` }) : null, s.end && el('p', { className: 'end', textContent: s.end }))))); });
+  box.append(st, el('div', { className: 'row' }, copyBtn('Kopijuoti trumpai', () => shortText(r)), copyBtn('Kopijuoti su skaičiavimais', () => fullText(r))));
+  $('out').replaceChildren(box);
+  if (r.trials) box.querySelector('.starttest').click();
+};
+const cardForm = q => {
+  const by = k => q.targets.filter(t => t.kind === k), inp = (id, label, v, p = {}) => [el('div', {}, el('label', { htmlFor: id, textContent: label }), el('input', { id, value: v, ...p }))];
+  const num = { type: 'number', inputMode: 'numeric' }, deck = el('select', { id: 'fdeck' }, ...[...new Set([52, 36, 32, 24, q.R * 4])].map(d => el('option', { value: d, textContent: `${d} kortos`, selected: d === q.R * 4 })));
+  const f = el('form', { className: 'form' }, ...inp('fn', 'Kortų rankoje', q.n, { ...num, min: 1, max: 60 }), el('div', {}, el('label', { htmlFor: 'fdeck', textContent: 'Kaladė' }), deck), ...inp('fd', 'Kaladžių', q.D, { ...num, min: 1, max: 8 }), ...inp('fj', 'Džokerių', q.J, { ...num, min: 0, max: 8 }),
+    ...inp('fp', 'Poros', by('pairs').map(t => t.k).join(' ')), ...inp('fs', 'Vienodos (3, 4…)', by('same').map(t => t.k).join(' ')), ...inp('ff', 'Full house', by('full').map(t => `${t.a}+${t.b}`).join(' ')), ...inp('fst', 'Straight', by('straight').map(t => t.k).join(' ')), ...inp('ffl', 'Flush', by('flush').map(t => t.k).join(' ')), ...inp('fsf', 'Straight flush', by('sf').map(t => t.k).join(' ')),
+    el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'fa', checked: q.aceLow }), 'Tūzas ir žemas'), el('button', { className: 'main', textContent: 'Perskaičiuoti' }));
+  f.onsubmit = e => { e.preventDefault(); const v = id => f.querySelector('#' + id).value.trim(), p = [`${v('fn')} kortų iš ${v('fdeck')} kortų kaladės`]; if (+v('fd') !== 1) p.push(v('fd') + ' kaladės'); if (+v('fj')) p.push(v('fj') + ' džokeriai'); p.push(f.querySelector('#fa').checked ? 'tūzas ir žemas' : 'tūzas tik aukštas');
+    for (const [id, a, b] of [['fp', '', ' poros'], ['fs', '', ' vienodos'], ['ff', 'full house ', ''], ['fst', 'straight ', ''], ['ffl', 'flush ', ''], ['fsf', 'straight flush ', '']]) if (v(id)) p.push(a + v(id) + b); for (const t of by('spec')) p.push(SK.targetLabel(t)); compute(p.join('; ')); };
+  return el('details', {}, el('summary', { textContent: 'Keisti sąlygas' }), el('div', {}, f));
+};
+const tst = t => { t.classList.add('tst'); return t; };
+const testBox = r => {
+  const pick = [1e6, 5e6, 15e6, 50e6], want = r.trials || 15e6, sel = el('select', { id: 'trials' }, ...[...new Set([...pick, want])].sort((a, b) => a - b).map(n => el('option', { value: n, selected: n === want, textContent: n >= 1e6 && n % 1e5 === 0 ? `${String(n / 1e6).replace('.', ',')} mln. kartų` : `${SK.fmtInt(BigInt(n))} kartų` })));
+  const out = el('div'), go = el('button', { type: 'button', className: 'main starttest', textContent: 'Paleisti testą' }), halt = el('button', { type: 'button', textContent: 'Stabdyti', hidden: true });
+  halt.onclick = () => tests && tests();
+  go.onclick = async () => {
+    const T = Number(sel.value), bar = el('progress', { max: T, value: 0 }); go.disabled = sel.disabled = true; halt.hidden = false; out.replaceChildren(bar); const t0 = performance.now(); let ok = null;
+    try { const c = await simulate(r, T, d => bar.value += d); ok = SK.judge(r.targets, c, T); } catch (e) { out.replaceChildren(el('p', { className: 'muted', textContent: e.message })); }
+    go.disabled = sel.disabled = false; halt.hidden = true; if (!ok) return;
+    const sec = ((performance.now() - t0) / 1000).toFixed(1).replace('.', ','), n = ok.rows.length, V = { ok: 'Sutampa', bad: 'Nesutampa', rare: 'Per reta' }, chk = n - ok.rare, pp = (x, m) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(m > 0 ? Math.min(12, Math.max(2, 1 - Math.floor(Math.log10(m)))) : 0).replace('.', ',');
+    const text = ok.bad ? `Nesutampa ${ok.bad} iš ${n}` : chk ? 'Pasitvirtino' : 'Patikrinti nepavyko'; const sub = `${SK.fmtInt(BigInt(T))} bandymų per ${sec} s. ` + (ok.bad ? 'Skirtumas didesnis, nei gali paaiškinti atsitiktinumas.' : chk ? `Sutampa ${chk} iš ${n}: skirtumai ne didesni, nei būna dėl atsitiktinumo.` : '') + (ok.rare ? ` Per reta šiam bandymų kiekiui: ${ok.rare}. Joms tikėtini mažiau nei 5 atvejai, todėl reikia daugiau bandymų.` : '');
+    r.tested = `Testas: ${text}. ${sub}\n` + ok.rows.map(x => `${x.label}: tiksliai ${x.exact}, testas ${x.test}, ${V[x.verdict].toLowerCase()}`).join('\n');
+    out.replaceChildren(el('p', { className: 'verdict ' + (ok.bad ? 'badv' : chk ? 'good' : ''), textContent: text }), el('p', { className: 'muted', textContent: sub }), tst(table(['', 'Tiksliai', 'Testas', 'Skirtumas, proc. p.', 'Išvada'], ok.rows.map(x => [x.label, x.exact, x.test, `${pp(x.diff, x.margin)} (±${pp(x.margin, x.margin).slice(1)})`, V[x.verdict]]), null, ok.rows.map(x => x.verdict))), el('p', { className: 'muted', textContent: 'Skliausteliuose – paprasta atsitiktinė paklaida: maždaug 19 iš 20 kartų skirtumas telpa į ją.' }));
+  };
+  return el('div', {}, el('h3', { textContent: 'Patikrinti testu' }), el('p', { className: 'muted', textContent: 'Kompiuteris atsitiktinai kartoja bandymą ir palygina su tiksliu atsakymu.' }), el('div', { className: 'row' }, sel, go, halt), out);
+};
+const simulate = (r, T, tick) => new Promise((ok, no) => {
+  const k = T < 200000 ? 1 : Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1)), seed = () => [...crypto.getRandomValues(new Uint32Array(4))], ws = []; let sum = null, left = k, dead = false;
+  const end = () => { ws.forEach(w => w.terminate()); tests = null; }; tests = () => { dead = true; end(); no(new Error('Testas sustabdytas.')); };
+  const local = () => { const s = SK.makeSim(r.sim, seed()); let d = 0; const go = () => { if (dead) return; const n = Math.min(40000, T - d); s.run(n); d += n; tick(n); d < T ? setTimeout(go) : (tests = null, ok(s.counts())); }; go(); };
+  for (let i = 0; i < k; i++) { const w = worker(); if (!w) { end(); tests = () => { dead = true; no(new Error('Testas sustabdytas.')); }; return local(); } ws.push(w); }
+  let fell = false;
+  ws.forEach((w, i) => { w.onmessage = e => { const m = e.data; if (m.err) { end(); no(new Error(m.err)); } else if (m.d) tick(m.d); else { sum = sum ? sum.map((x, j) => x + m.c[j]) : m.c; if (!--left) { end(); ok(sum); } } }; w.onerror = e => { e.preventDefault(); if (fell) return; fell = true; end(); tests = () => { dead = true; no(new Error('Testas sustabdytas.')); }; local(); }; w.postMessage({ sim: r.sim, seed: seed(), n: Math.floor(T / k) + (i < T % k ? 1 : 0) }); });
+});
+
+// istorija – tik šiame įrenginyje
+let hist = store.get('skaiciai.istorija', []); if (!Array.isArray(hist)) hist = [];
+const remember = r => { hist = [{ q: r.input, a: (r.answer.length > 90 ? r.answer.slice(0, 60) + '…' : r.answer).replace(/\n/g, '; ') }, ...hist.filter(h => h.q !== r.input)].slice(0, 100); store.set('skaiciai.istorija', hist); drawHist(); };
+const drawHist = () => { $('hclear').hidden = !hist.length; $('hist').replaceChildren(...(hist.length ? hist.map((h, i) => el('li', {}, el('button', { type: 'button', className: 'item', onclick: () => pickTask(h.q) }, h.q.length > 90 ? h.q.slice(0, 90) + '…' : h.q, el('small', { textContent: h.a })), el('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Ištrinti šį įrašą', onclick: () => { hist.splice(i, 1); store.set('skaiciai.istorija', hist); drawHist(); } }))) : [el('li', { className: 'none', textContent: 'Čia atsiras ankstesni skaičiavimai.' })])); };
+const pickTask = t => { compute(t); $('ask').scrollIntoView({ block: 'start' }); };
+$('hclear').onclick = () => { hist = []; store.set('skaiciai.istorija', hist); drawHist(); };
+$('ex').append(...EX.map(([h, l]) => el('div', {}, el('p', { textContent: h }), ...l.map(t => el('button', { type: 'button', textContent: t.length > 60 ? t.slice(0, 58) + '…' : t, title: t, onclick: () => pickTask(t) })))));
+$('keys').append(...[['√', '√('], ['π', 'π'], ['^', '^'], ['!', '!'], ['i', 'i'], ['×', '×'], ['÷', '÷'], ['(', '('], [')', ')'], ['%', '%'], ['=', '='], ['+', '+'], ['−', '-']].map(([a, b]) => el('button', { type: 'button', textContent: a, onclick: () => { const t = $('task'); t.setRangeText(b, t.selectionStart, t.selectionEnd, 'end'); t.focus(); } })));
+$('ask').onsubmit = e => { e.preventDefault(); compute($('task').value); };
+$('task').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!e.shiftKey && !$('task').value.includes('\n') && matchMedia('(pointer:fine)').matches))) { e.preventDefault(); $('ask').requestSubmit(); } };
+$('clear').onclick = () => { if (job) job.stop(); if (tests) tests(); $('task').value = ''; $('out').replaceChildren(); $('task').focus(); };
+$('stop').onclick = () => job && job.stop();
+drawHist(); compute(EX[0][1][0], true);
+if (/^https?:$/.test(location.protocol)) { document.head.append(el('link', { rel: 'manifest', href: 'manifest.webmanifest' }), el('link', { rel: 'apple-touch-icon', href: 'icon.png' })); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }
+}
+
+</script>
+</body>
+</html>
